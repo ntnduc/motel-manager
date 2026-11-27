@@ -43,7 +43,7 @@ Subagents read **only** the brief sections listed in **Spec** plus the files lis
 
 ## Phase 1: Foundation
 
-### P1-01 · Solution skeleton
+### P1-01 · Solution skeleton ✅
 - **Spec:** §0, §1 Backend
 - **Files:** `HomeTour.sln`, `Directory.Build.props` (net8.0, nullable, implicit usings), `src/*/*.csproj` (Domain ← Application ← Infrastructure ← Api), `tests/HomeTour.Domain.Tests/*.csproj` (xUnit, FluentAssertions), `Api/Program.cs`, `Api/appsettings.json`, `Api/appsettings.Development.json`, `docker-compose.yml`, `.gitignore`
 - **Acceptance:** `dotnet build` and `dotnet test` (0 tests) pass; Serilog writes to the console; `/swagger` loads; `docker compose up` starts Postgres.

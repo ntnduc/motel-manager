@@ -1,0 +1,21 @@
+services:
+  postgres:
+    image: postgres:16
+    container_name: hometour-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: hometour
+      POSTGRES_USER: hometour
+      POSTGRES_PASSWORD: hometour
+    ports:
+      - "5432:5432"
+    volumes:
+      - hometour_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U hometour -d hometour"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  hometour_pgdata:

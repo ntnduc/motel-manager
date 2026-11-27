@@ -1,0 +1,13 @@
+bin/
+obj/
+.vs/
+*.user
+*.suo
+logs/
+*.log
+.env
+node_modules/
+dist/
+web/dist/
+storage/
+TestResults/
