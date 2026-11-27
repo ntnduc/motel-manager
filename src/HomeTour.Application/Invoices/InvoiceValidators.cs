@@ -2,6 +2,15 @@ using FluentValidation;
 
 namespace HomeTour.Application.Invoices;
 
+public class CancelInvoiceRequestValidator : AbstractValidator<CancelInvoiceRequest>
+{
+    public CancelInvoiceRequestValidator()
+    {
+        RuleFor(x => x.Id).NotEmpty().WithMessage("Hóa đơn không tồn tại");
+        RuleFor(x => x.Reason).NotEmpty().WithMessage("Vui lòng nhập lý do hủy hóa đơn");
+    }
+}
+
 public class CreateInvoiceRequestValidator : AbstractValidator<CreateInvoiceRequest>
 {
     public CreateInvoiceRequestValidator()

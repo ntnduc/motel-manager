@@ -35,6 +35,8 @@ public record UpdateInvoiceItemInput(Guid Id, decimal? Amount = null, decimal? H
 
 public record UpdateInvoiceItemsRequest(Guid Id, IReadOnlyList<UpdateInvoiceItemInput> InvoiceItems);
 
+public record CancelInvoiceRequest(Guid Id, string? Reason);
+
 public record InvoiceCreatedDto(
     Guid Id,
     string Code,

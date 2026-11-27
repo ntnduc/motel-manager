@@ -259,6 +259,49 @@ public class InvoiceService(
         return ToDto(invoice, items);
     }
 
+    public async Task<InvoiceCreatedDto> CancelAsync(CancelInvoiceRequest request, CancellationToken ct = default)
+    {
+        await using var tx = await db.BeginTransactionAsync(ct);
+        var invoice = await db.LockByIdAsync<Invoice>(request.Id, ct) ?? throw new NotFoundException("Hóa đơn không tồn tại");
+        await guard.EnsurePropertyAccessAsync(invoice.PropertyId, ct);
+        var dto = await CancelCoreAsync(invoice, request.Reason ?? string.Empty, false, ct);
+        await tx.CommitAsync(ct);
+        return dto;
+    }
+
+    public async Task<InvoiceCreatedDto> CancelCoreAsync(Invoice lockedInvoice, string reason, bool fromContractFlow,
+        CancellationToken ct = default)
+    {
+        if (string.IsNullOrWhiteSpace(reason)) throw new BusinessException("Vui lòng nhập lý do hủy hóa đơn");
+        if (lockedInvoice.Status != InvoiceStatus.DRAFT && lockedInvoice.Status != InvoiceStatus.PENDING)
+            throw new BusinessException("Chỉ hóa đơn nháp hoặc chờ thanh toán mới có thể hủy");
+        if (lockedInvoice.PaidAmount != 0)
+            throw new BusinessException("Hóa đơn đã có thanh toán, không thể hủy");
+
+        if (!fromContractFlow)
+        {
+            var contract = await db.Contracts.AsNoTracking().FirstOrDefaultAsync(c => c.Id == lockedInvoice.ContractId, ct);
+            if (contract?.Status == ContractStatus.WAITING_PAYMENT_INVOICE)
+            {
+                // Oldest non-cancelled invoice of the contract is the "first" one.
+                var firstId = await db.Invoices
+                    .Where(i => i.ContractId == lockedInvoice.ContractId && i.Status != InvoiceStatus.CANCELLED)
+                    .OrderBy(i => i.CreatedAt).Select(i => i.Id).FirstOrDefaultAsync(ct);
+                if (firstId == lockedInvoice.Id)
+                    throw new BusinessException(
+                        "Hóa đơn đầu tiên của hợp đồng đang chờ thanh toán chỉ có thể hủy trong luồng hợp đồng");
+            }
+        }
+
+        var note = $"Lý do hủy: {reason.Trim()}";
+        lockedInvoice.Status = InvoiceStatus.CANCELLED;
+        lockedInvoice.Notes = string.IsNullOrWhiteSpace(lockedInvoice.Notes) ? note : $"{lockedInvoice.Notes}\n{note}";
+        await db.SaveChangesAsync(ct);
+
+        var items = await db.InvoiceItems.Where(i => i.InvoiceId == lockedInvoice.Id).ToListAsync(ct);
+        return ToDto(lockedInvoice, items);
+    }
+
     private static InvoiceCreatedDto ToDto(Invoice invoice, IEnumerable<InvoiceItem> items) =>
         new(invoice.Id, invoice.Code, invoice.ContractId, invoice.RoomId, invoice.PropertyId,
             invoice.Status, invoice.BillingPeriodStart, invoice.BillingPeriodEnd, invoice.DueDate,

@@ -285,7 +285,7 @@ Subagents read **only** the brief sections listed in **Spec** plus the files lis
 - **Acceptance:** lock invoice; status and amount messages of §7.4; DRAFT published in the same transaction (concurrency message); uses `CalculateInvoicePayment`; Payment row only when amount > 0; previous invoice in DEBT statuses → PAID, remaining 0; PAID + contract WAITING_PAYMENT_INVOICE → `ContractTransitions` move. Exposes an internal `ApplyPayment` reused by P5-08.
 - **Agent:** dotnet-implementer
 
-### P5-06 · Cancel invoice 🔍
+### P5-06 · Cancel invoice 🔍 ✅
 - **Spec:** §7.5
 - **Files:** `App/Invoices/InvoiceService.cs` (Cancel, plus an internal variant reused by P5-09), `Api/Controllers/InvoiceController.cs`
 - **Acceptance:** reason required; lock; DRAFT/PENDING only; paidAmount 0; first invoice of a WAITING_PAYMENT_INVOICE contract rejected with the §7.5 message (except from the §6.3 flow); notes get `"Lý do hủy: {reason}"`.

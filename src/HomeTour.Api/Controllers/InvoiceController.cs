@@ -18,6 +18,10 @@ public class InvoiceController(IInvoiceService invoices, IInvoicePaymentService 
     [HttpPatch("confirm/{id:guid}")]
     public Task<InvoiceCreatedDto> Confirm(Guid id, CancellationToken ct) => invoices.ConfirmAsync(id, ct);
 
+    [HttpPatch("cancel")]
+    public Task<InvoiceCreatedDto> Cancel([FromBody] CancelInvoiceRequest request, CancellationToken ct) =>
+        invoices.CancelAsync(request, ct);
+
     [HttpPatch("items")]
     public Task<InvoiceCreatedDto> UpdateItems([FromBody] UpdateInvoiceItemsRequest request, CancellationToken ct) =>
         invoices.UpdateItemsAsync(request, ct);
