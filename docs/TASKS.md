@@ -291,7 +291,7 @@ Subagents read **only** the brief sections listed in **Spec** plus the files lis
 - **Acceptance:** reason required; lock; DRAFT/PENDING only; paidAmount 0; first invoice of a WAITING_PAYMENT_INVOICE contract rejected with the §7.5 message (except from the §6.3 flow); notes get `"Lý do hủy: {reason}"`.
 - **Agent:** dotnet-implementer
 
-### P5-07 · Invoice list/detail + payments endpoints
+### P5-07 · Invoice list/detail + payments endpoints ✅
 - **Spec:** §7.3 list/get, §7.7
 - **Files:** `App/Invoices/InvoiceService.cs` (List, Get), `App/Payments/*`, `Api/Controllers/PaymentController.cs`
 - **Acceptance:** all list filters of §7.3 (statuses[], createdFrom/To inclusive by day, overdue=true) and search fields; detail includes contract, tenants, room, property, items, payments; payment update/delete return the exact §7.7 messages.

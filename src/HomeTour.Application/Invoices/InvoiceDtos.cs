@@ -54,6 +54,59 @@ public record InvoiceCreatedDto(
     string? Notes,
     IReadOnlyList<InvoiceItemDto> InvoiceItems);
 
+/// <summary>One row of the invoice list.</summary>
+public record InvoiceListItemDto(
+    Guid Id,
+    string Code,
+    Guid ContractId,
+    string ContractCode,
+    Guid RoomId,
+    string RoomName,
+    Guid PropertyId,
+    InvoiceStatus Status,
+    DateOnly BillingPeriodStart,
+    DateOnly BillingPeriodEnd,
+    DateOnly DueDate,
+    decimal TotalAmount,
+    decimal PaidAmount,
+    decimal RemainingAmount,
+    DateTime CreatedAt);
+
+public record InvoiceContractDto(Guid Id, string Code, ContractStatus Status, DateOnly StartDate, DateOnly? EndDate);
+
+public record InvoiceTenantDto(Guid Id, Guid ClientId, string Name, string PhoneNumber, bool IsLandlordClient,
+    bool IsActiveInContract);
+
+public record InvoiceRoomDto(Guid Id, string Name);
+
+public record InvoicePropertyDto(Guid Id, string Name, string Address);
+
+public record InvoicePaymentDto(
+    Guid Id, DateOnly PaymentDate, decimal Amount, PaymentType Type, string PaymentMethod, string? Notes,
+    DateTime CreatedAt);
+
+/// <summary>Invoice detail with contract, tenants, room, property, items and payments (spec 7.3).</summary>
+public record InvoiceDetailDto(
+    Guid Id,
+    string Code,
+    InvoiceStatus Status,
+    DateOnly BillingPeriodStart,
+    DateOnly BillingPeriodEnd,
+    DateOnly DueDate,
+    decimal TotalAmount,
+    decimal PaidAmount,
+    decimal RemainingAmount,
+    decimal CarriedOverAmount,
+    Guid? PreInvoiceId,
+    string? Notes,
+    DateTime CreatedAt,
+    InvoiceContractDto Contract,
+    IReadOnlyList<InvoiceTenantDto> Tenants,
+    InvoiceRoomDto Room,
+    InvoicePropertyDto Property,
+    IReadOnlyList<InvoiceItemDto> InvoiceItems,
+    IReadOnlyList<InvoicePaymentDto> Payments);
+
 /// <summary>Default values for the "create invoice" form (spec 7.2).</summary>
 public record InvoiceDraftDto(
     Guid ContractId,

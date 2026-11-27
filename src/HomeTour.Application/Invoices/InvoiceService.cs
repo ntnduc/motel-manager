@@ -1,5 +1,6 @@
 using HomeTour.Application.Abstractions;
 using HomeTour.Application.Common.Exceptions;
+using HomeTour.Application.Common.Paging;
 using HomeTour.Domain.Common;
 using HomeTour.Domain.Constants;
 using HomeTour.Domain.Entities;
@@ -300,6 +301,106 @@ public class InvoiceService(
 
         var items = await db.InvoiceItems.Where(i => i.InvoiceId == lockedInvoice.Id).ToListAsync(ct);
         return ToDto(lockedInvoice, items);
+    }
+
+    // Vietnam has no DST: a calendar day starts at 17:00 UTC of the previous day.
+    private static readonly TimeSpan VnOffset = TimeSpan.FromHours(7);
+
+    private static DateTime DayStartUtc(DateOnly day) =>
+        DateTime.SpecifyKind(day.ToDateTime(TimeOnly.MinValue) - VnOffset, DateTimeKind.Utc);
+
+    private static FilterMap<Invoice> BuildFilters(DateOnly today) => new()
+    {
+        ["contractId"] = (q, v) => FilterParse.Guid(v, out var id) ? q.Where(x => x.ContractId == id) : q,
+        ["roomId"] = (q, v) => FilterParse.Guid(v, out var id) ? q.Where(x => x.RoomId == id) : q,
+        ["propertyId"] = (q, v) => FilterParse.Guid(v, out var id) ? q.Where(x => x.PropertyId == id) : q,
+        ["status"] = (q, v) => FilterParse.Enum<InvoiceStatus>(v, out var s) ? q.Where(x => x.Status == s) : q,
+        // Repeated statuses arrive comma-joined; invalid entries are skipped.
+        ["statuses"] = (q, v) =>
+        {
+            var list = new List<InvoiceStatus>();
+            foreach (var part in v.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
+                if (FilterParse.Enum<InvoiceStatus>(part, out var s)) list.Add(s);
+            return list.Count > 0 ? q.Where(x => list.Contains(x.Status)) : q;
+        },
+        ["createdFrom"] = (q, v) => DateOnly.TryParse(v, System.Globalization.CultureInfo.InvariantCulture, out var d)
+            ? CreatedAtOrAfter(q, DayStartUtc(d)) : q,
+        // Inclusive by day: strictly before the start of the next day.
+        ["createdTo"] = (q, v) => DateOnly.TryParse(v, System.Globalization.CultureInfo.InvariantCulture, out var d)
+            ? CreatedBefore(q, DayStartUtc(d.AddDays(1))) : q,
+        ["overdue"] = (q, v) => bool.TryParse(v, out var on) && on
+            ? q.Where(x => x.Status != InvoiceStatus.PAID && x.Status != InvoiceStatus.CANCELLED
+                && x.Status != InvoiceStatus.DRAFT && x.DueDate < today)
+            : q,
+    };
+
+    private static IQueryable<Invoice> CreatedAtOrAfter(IQueryable<Invoice> q, DateTime boundary) =>
+        q.Where(x => x.CreatedAt >= boundary);
+
+    private static IQueryable<Invoice> CreatedBefore(IQueryable<Invoice> q, DateTime boundary) =>
+        q.Where(x => x.CreatedAt < boundary);
+
+    private static readonly SortMap<Invoice> Sorts = new()
+    {
+        ["code"] = x => x.Code,
+        ["createdAt"] = x => x.CreatedAt,
+        ["dueDate"] = x => x.DueDate,
+        ["status"] = x => x.Status,
+        ["totalAmount"] = x => x.TotalAmount,
+        ["billingPeriodStart"] = x => x.BillingPeriodStart,
+    };
+
+    public async Task<PagedResult<InvoiceListItemDto>> ListAsync(PagedQuery query, CancellationToken ct = default)
+    {
+        // An explicit foreign propertyId filter is a 403, not an empty page.
+        if (query.Filters.TryGetValue("propertyId", out var pid) && Guid.TryParse(pid, out var propertyId))
+            await guard.EnsurePropertyAccessAsync(propertyId, ct);
+
+        var page = await db.Invoices.AsNoTracking().Include(i => i.Room).Include(i => i.Contract).ToPagedResultAsync(
+            query, BuildFilters(clock.Today), Sorts,
+            q => q.OrderByDescending(x => x.CreatedAt),
+            (q, key) =>
+            {
+                var k = key.ToLower();
+                return q.Where(x => x.Code.ToLower().Contains(k) || x.Room.Name.ToLower().Contains(k)
+                    || x.Contract.Code.ToLower().Contains(k)
+                    || x.Contract.Clients.Any(t => t.Name.ToLower().Contains(k)));
+            }, ct);
+
+        var items = page.Items.Select(i => new InvoiceListItemDto(
+            i.Id, i.Code, i.ContractId, i.Contract.Code, i.RoomId, i.Room.Name, i.PropertyId, i.Status,
+            i.BillingPeriodStart, i.BillingPeriodEnd, i.DueDate, i.TotalAmount, i.PaidAmount, i.RemainingAmount,
+            i.CreatedAt)).ToList();
+        return new PagedResult<InvoiceListItemDto>(items, page.Total, page.Limit, page.Offset);
+    }
+
+    public async Task<InvoiceDetailDto> GetAsync(Guid id, CancellationToken ct = default)
+    {
+        var i = await db.Invoices.AsNoTracking()
+                    .Include(x => x.Contract).Include(x => x.Room).Include(x => x.Property)
+                    .Include(x => x.Items).Include(x => x.Payments)
+                    .FirstOrDefaultAsync(x => x.Id == id, ct)
+                ?? throw new NotFoundException("Hóa đơn không tồn tại");
+        await guard.EnsurePropertyAccessAsync(i.PropertyId, ct);
+
+        var tenants = await db.ContractClients.AsNoTracking().Include(c => c.Client)
+            .Where(c => c.ContractId == i.ContractId)
+            .OrderByDescending(c => c.IsLandlordClient).ThenBy(c => c.Name).ToListAsync(ct);
+
+        return new InvoiceDetailDto(
+            i.Id, i.Code, i.Status, i.BillingPeriodStart, i.BillingPeriodEnd, i.DueDate, i.TotalAmount,
+            i.PaidAmount, i.RemainingAmount, i.CarriedOverAmount, i.PreInvoiceId, i.Notes, i.CreatedAt,
+            new InvoiceContractDto(i.Contract.Id, i.Contract.Code, i.Contract.Status, i.Contract.StartDate, i.Contract.EndDate),
+            tenants.Select(t => new InvoiceTenantDto(t.Id, t.ClientId, t.Name, t.Client.PhoneNumber,
+                t.IsLandlordClient, t.IsActiveInContract)).ToList(),
+            new InvoiceRoomDto(i.Room.Id, i.Room.Name),
+            new InvoicePropertyDto(i.Property.Id, i.Property.Name, i.Property.Address),
+            i.Items.OrderBy(x => x.CreatedAt).ThenBy(x => x.Name)
+                .Select(x => new InvoiceItemDto(x.Id, x.Name, x.Amount, x.Type, x.ContractServiceId,
+                    x.CalculationMethod, null, x.HelperValue, x.OldHelperValue)).ToList(),
+            i.Payments.OrderBy(x => x.PaymentDate).ThenBy(x => x.CreatedAt)
+                .Select(x => new InvoicePaymentDto(x.Id, x.PaymentDate, x.Amount, x.Type, x.PaymentMethod, x.Notes,
+                    x.CreatedAt)).ToList());
     }
 
     private static InvoiceCreatedDto ToDto(Invoice invoice, IEnumerable<InvoiceItem> items) =>

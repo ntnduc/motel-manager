@@ -1,7 +1,11 @@
+using HomeTour.Application.Common.Paging;
+
 namespace HomeTour.Application.Invoices;
 
 public interface IInvoiceService
 {
+    Task<PagedResult<InvoiceListItemDto>> ListAsync(PagedQuery query, CancellationToken ct = default);
+    Task<InvoiceDetailDto> GetAsync(Guid id, CancellationToken ct = default);
     Task<InvoiceDraftDto> GetDraftForContractAsync(Guid contractId, CancellationToken ct = default);
     Task<InvoiceCreatedDto> CreateAsync(CreateInvoiceRequest request, CancellationToken ct = default);
     Task<InvoiceCreatedDto> ConfirmAsync(Guid id, CancellationToken ct = default);

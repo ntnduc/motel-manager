@@ -1,3 +1,4 @@
+using HomeTour.Application.Common.Paging;
 using HomeTour.Application.Invoices;
 using Microsoft.AspNetCore.Mvc;
 
@@ -7,6 +8,13 @@ namespace HomeTour.Api.Controllers;
 [Route("api/invoice")]
 public class InvoiceController(IInvoiceService invoices, IInvoicePaymentService payments) : ControllerBase
 {
+    [HttpGet]
+    public Task<PagedResult<InvoiceListItemDto>> List(PagedQuery query, CancellationToken ct) =>
+        invoices.ListAsync(query, ct);
+
+    [HttpGet("{id:guid}")]
+    public Task<InvoiceDetailDto> Get(Guid id, CancellationToken ct) => invoices.GetAsync(id, ct);
+
     [HttpPatch("payment")]
     public Task<InvoiceCreatedDto> RecordPayment([FromBody] RecordPaymentRequest request, CancellationToken ct) =>
         payments.RecordPaymentAsync(request, ct);
