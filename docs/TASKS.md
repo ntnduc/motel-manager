@@ -55,7 +55,7 @@ Subagents read **only** the brief sections listed in **Spec** plus the files lis
 - **Acceptance:** enums serialize as strings; `RoundMoney(2.5m) == 3`, `RoundMoney(-2.5m) == -3`; `SystemClock.Today` uses the VN timezone (works on Windows and Linux ids).
 - **Agent:** dotnet-implementer
 
-### P1-03 · Domain entities
+### P1-03 · Domain entities ✅
 - **Spec:** §3 (table), Open question 1
 - **Files:** `Domain/Entities/*.cs` (User, RefreshToken, Property, Service, PropertyService, Room, Client, Contract, ContractClient, ContractService, ContractChangeLog, ContractChangeDetail, Invoice, InvoiceItem, Payment, CodeConfig, CodeSequence, FileCollection, FileEntry, Province, District, Ward, JobRun)
 - **Acceptance:** every table field from §3 exists with the right nullability; business dates are `DateOnly`; money is `decimal`; navigation properties for the FKs; `propertyId`/`ownerId` present on child tables listed in §2 ownership.
