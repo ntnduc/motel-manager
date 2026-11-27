@@ -1,4 +1,6 @@
 using System.Text.Json.Serialization;
+using HomeTour.Api.Auth;
+using HomeTour.Application.Abstractions;
 using HomeTour.Infrastructure;
 using Serilog;
 
@@ -17,6 +19,8 @@ try
 
     builder.Services.AddControllers()
         .AddJsonOptions(o => o.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter()));
+    builder.Services.AddHttpContextAccessor();
+    builder.Services.AddScoped<ICurrentUser, HttpCurrentUser>();
     builder.Services.AddInfrastructure(builder.Configuration);
     builder.Services.AddEndpointsApiExplorer();
     builder.Services.AddSwaggerGen();

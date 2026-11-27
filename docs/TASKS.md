@@ -67,7 +67,7 @@ Subagents read **only** the brief sections listed in **Spec** plus the files lis
 - **Acceptance:** snake_case table/column names; `decimal(15,2)` for money; `date` for DateOnly; `jsonb` for metadata/oldValue/newValue/summary; uniques: users.username, users.email (filtered), users.phone (filtered), (propertyId, serviceId), (ownerId, phoneNumber), (propertyId, code) on contracts and invoices, (contractId, clientId), (code, propertyId) on sequences; soft-delete filter on files.
 - **Agent:** dotnet-implementer
 
-### P1-05 · Current user + audit interceptor
+### P1-05 · Current user + audit interceptor ✅
 - **Spec:** §2 Audit
 - **Files:** `App/Abstractions/ICurrentUser.cs`, `Api/Auth/HttpCurrentUser.cs`, `Infra/Persistence/Interceptors/AuditInterceptor.cs`
 - **Acceptance:** Added entities get `createdBy/updatedBy/createdAt/updatedAt`; Modified entities only update the `updated*` fields; works with no user (job/seed: `createdBy = null`).
