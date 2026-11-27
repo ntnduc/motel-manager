@@ -245,10 +245,10 @@ Subagents read **only** the brief sections listed in **Spec** plus the files lis
 - **Acceptance:** list all/enabled, update, delete, toggle, price, clone-from-property copies only missing services with enabled = true.
 - **Agent:** crud-scaffolder
 
-### R4 · Orchestrator review of §6 diffs
+### R4 · Orchestrator review of §6 diffs ✅
 - **Agent:** orchestrator
 
-### G4 · Phase gate
+### G4 · Phase gate ✅
 - **Agent:** test-runner
 
 ---
