@@ -203,7 +203,7 @@ Subagents read **only** the brief sections listed in **Spec** plus the files lis
 - **Acceptance:** `isPrepaidRoom && deposit == 0` → no invoice; period startDate..end of month; due = today+1; full month → full rent; partial → `RoundMoney(rent / daysInMonth × occupiedDays)`; deposit line when > 0; no items → null; tests for 1st-of-month, mid-month, Feb leap year, last day.
 - **Agent:** dotnet-implementer
 
-### P4-04 · Change log writer
+### P4-04 · Change log writer ✅
 - **Spec:** §3 ContractChangeLog/ContractChangeDetail
 - **Files:** `App/Contracts/ContractChangeLogWriter.cs`
 - **Acceptance:** `Write(contract, changeType, reason, actor, metadata?, oldStatus?, newStatus?)` adds a log row and a `status` detail row when the status changed; no own commit.

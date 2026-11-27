@@ -14,6 +14,8 @@ public interface IAppDbContext
     DbSet<Room> Rooms { get; }
     DbSet<Contract> Contracts { get; }
     DbSet<ContractService> ContractServices { get; }
+    DbSet<ContractChangeLog> ContractChangeLogs { get; }
+    DbSet<ContractChangeDetail> ContractChangeDetails { get; }
     DbSet<Invoice> Invoices { get; }
     DbSet<Province> Provinces { get; }
     DbSet<District> Districts { get; }
