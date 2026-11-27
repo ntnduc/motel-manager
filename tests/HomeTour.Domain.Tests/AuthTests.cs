@@ -103,11 +103,20 @@ public class AuthServiceTests
     private readonly AppDbContext _db = new(
         new DbContextOptionsBuilder<AppDbContext>().UseInMemoryDatabase(Guid.NewGuid().ToString()).Options);
 
+    private class FakeCurrentUser : ICurrentUser
+    {
+        public Guid? UserId { get; set; }
+        public bool IsAuthenticated => UserId.HasValue;
+    }
+
+    private readonly FakeCurrentUser _user = new();
+
     private AuthService Create() => new(
         _db,
         new JwtTokenService(Options.Create(new JwtOptions { Secret = new string('k', 40) }), _clock),
         new PasswordHasherAdapter(),
-        _clock);
+        _clock,
+        _user);
 
     private static RegisterRequest Reg(string username = "alice_01", string? email = null, string? phone = null) =>
         new(username, "abcd1234", "abcd1234", "Alice", email, phone);
@@ -198,5 +207,139 @@ public class AuthServiceTests
         var ex = await FluentActions.Awaiting(() => svc.LoginAsync(new LoginRequest("alice_01", "abcd1234")))
             .Should().ThrowAsync<UnauthorizedException>();
         ex.Which.Message.Should().Be("Tài khoản đã bị khóa");
+    }
+
+    [Fact]
+    public async Task Refresh_rotates_token_and_links_replacement()
+    {
+        var svc = Create();
+        var first = await svc.RegisterAsync(Reg());
+
+        var second = await svc.RefreshAsync(first.RefreshToken);
+
+        second.RefreshToken.Should().NotBe(first.RefreshToken);
+        var tokens = await _db.RefreshTokens.ToListAsync();
+        var old = tokens.Single(t => t.RevokedAt != null);
+        var fresh = tokens.Single(t => t.RevokedAt == null);
+        old.ReplacedByTokenId.Should().Be(fresh.Id);
+    }
+
+    [Fact]
+    public async Task Refresh_with_unknown_expired_or_missing_token_is_401()
+    {
+        var svc = Create();
+        var first = await svc.RegisterAsync(Reg());
+
+        await FluentActions.Awaiting(() => svc.RefreshAsync(null)).Should().ThrowAsync<UnauthorizedException>();
+        await FluentActions.Awaiting(() => svc.RefreshAsync("bogus")).Should().ThrowAsync<UnauthorizedException>();
+
+        _clock.Now = first.RefreshTokenExpiresAt.AddSeconds(1);
+        await FluentActions.Awaiting(() => svc.RefreshAsync(first.RefreshToken)).Should().ThrowAsync<UnauthorizedException>();
+    }
+
+    [Fact]
+    public async Task Reusing_a_rotated_token_revokes_the_whole_chain()
+    {
+        var svc = Create();
+        var t1 = await svc.RegisterAsync(Reg());
+        var t2 = await svc.RefreshAsync(t1.RefreshToken);
+        var t3 = await svc.RefreshAsync(t2.RefreshToken);
+
+        var ex = await FluentActions.Awaiting(() => svc.RefreshAsync(t1.RefreshToken))
+            .Should().ThrowAsync<UnauthorizedException>();
+        ex.Which.StatusCode.Should().Be(401);
+
+        (await _db.RefreshTokens.CountAsync()).Should().Be(3);
+        (await _db.RefreshTokens.AllAsync(t => t.RevokedAt != null)).Should().BeTrue();
+        await FluentActions.Awaiting(() => svc.RefreshAsync(t3.RefreshToken)).Should().ThrowAsync<UnauthorizedException>();
+    }
+
+    [Fact]
+    public async Task Reuse_does_not_touch_other_sessions()
+    {
+        var svc = Create();
+        await svc.RegisterAsync(Reg());
+        var a = await svc.LoginAsync(new LoginRequest("alice_01", "abcd1234"));
+        var b = await svc.LoginAsync(new LoginRequest("alice_01", "abcd1234"));
+        await svc.RefreshAsync(a.RefreshToken);
+
+        await FluentActions.Awaiting(() => svc.RefreshAsync(a.RefreshToken)).Should().ThrowAsync<UnauthorizedException>();
+
+        (await svc.RefreshAsync(b.RefreshToken)).AccessToken.Should().NotBeNullOrEmpty();
+    }
+
+    [Fact]
+    public async Task Logout_revokes_the_token_so_refresh_fails()
+    {
+        var svc = Create();
+        var reg = await svc.RegisterAsync(Reg());
+        _user.UserId = reg.User.Id;
+
+        await svc.LogoutAsync(reg.RefreshToken);
+
+        (await _db.RefreshTokens.SingleAsync()).RevokedAt.Should().NotBeNull();
+        await FluentActions.Awaiting(() => svc.RefreshAsync(reg.RefreshToken)).Should().ThrowAsync<UnauthorizedException>();
+    }
+
+    [Fact]
+    public async Task Logout_ignores_tokens_of_other_users()
+    {
+        var svc = Create();
+        var alice = await svc.RegisterAsync(Reg());
+        var bob = await svc.RegisterAsync(Reg("bob_0001"));
+        _user.UserId = bob.User.Id;
+
+        await svc.LogoutAsync(alice.RefreshToken);
+
+        (await _db.RefreshTokens.Where(t => t.UserId == alice.User.Id).SingleAsync()).RevokedAt.Should().BeNull();
+    }
+
+    [Fact]
+    public async Task Me_returns_current_user_and_requires_login()
+    {
+        var svc = Create();
+        var reg = await svc.RegisterAsync(Reg());
+
+        await FluentActions.Awaiting(() => svc.GetMeAsync()).Should().ThrowAsync<UnauthorizedException>();
+        _user.UserId = reg.User.Id;
+        (await svc.GetMeAsync()).Username.Should().Be("alice_01");
+    }
+
+    [Fact]
+    public async Task ChangePassword_with_wrong_current_password_fails()
+    {
+        var svc = Create();
+        _user.UserId = (await svc.RegisterAsync(Reg())).User.Id;
+
+        var ex = await FluentActions.Awaiting(() =>
+                svc.ChangePasswordAsync(new ChangePasswordRequest("nope1234", "newpass99", "newpass99"), null))
+            .Should().ThrowAsync<BusinessException>();
+        ex.Which.Message.Should().Be("Mật khẩu hiện tại không đúng");
+    }
+
+    [Fact]
+    public async Task ChangePassword_updates_hash_and_revokes_other_refresh_tokens()
+    {
+        var svc = Create();
+        var current = await svc.RegisterAsync(Reg());
+        var other = await svc.LoginAsync(new LoginRequest("alice_01", "abcd1234"));
+        _user.UserId = current.User.Id;
+
+        await svc.ChangePasswordAsync(new ChangePasswordRequest("abcd1234", "newpass99", "newpass99"), current.RefreshToken);
+
+        (await svc.LoginAsync(new LoginRequest("alice_01", "newpass99"))).User.Username.Should().Be("alice_01");
+        await FluentActions.Awaiting(() => svc.LoginAsync(new LoginRequest("alice_01", "abcd1234")))
+            .Should().ThrowAsync<UnauthorizedException>();
+        await FluentActions.Awaiting(() => svc.RefreshAsync(other.RefreshToken)).Should().ThrowAsync<UnauthorizedException>();
+        (await svc.RefreshAsync(current.RefreshToken)).AccessToken.Should().NotBeNullOrEmpty();
+    }
+
+    [Fact]
+    public void ChangePassword_validator_checks_strength_and_confirmation()
+    {
+        var v = new ChangePasswordRequestValidator();
+        v.Validate(new ChangePasswordRequest("x", "abcd1234", "abcd1234")).IsValid.Should().BeTrue();
+        v.Validate(new ChangePasswordRequest("x", "weak", "weak")).IsValid.Should().BeFalse();
+        v.Validate(new ChangePasswordRequest("x", "abcd1234", "other1234")).IsValid.Should().BeFalse();
     }
 }

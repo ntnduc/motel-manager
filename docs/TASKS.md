@@ -129,7 +129,7 @@ Subagents read **only** the brief sections listed in **Spec** plus the files lis
 - **Acceptance:** all register validation messages from §4; register returns tokens + user; wrong username or password → 401 `"Tên đăng nhập hoặc mật khẩu không đúng"`; inactive → `"Tài khoản đã bị khóa"`; 5 failures → locked 5 minutes; success resets the counter.
 - **Agent:** dotnet-implementer
 
-### P2-03 · Refresh rotation, logout, me, change password + controller
+### P2-03 · Refresh rotation, logout, me, change password + controller ✅
 - **Spec:** §4 refresh-token, logout, me, change-password, Tokens (web cookie)
 - **Files:** `App/Auth/AuthService.cs`, `Api/Controllers/AuthController.cs`
 - **Acceptance:** refresh revokes the old token and links `replacedByTokenId`; reuse of a revoked token revokes the whole chain and returns 401; refresh token is set/read from an httpOnly, Secure, SameSite=Strict cookie (body fallback for Swagger); logout revokes; change-password checks `"Mật khẩu hiện tại không đúng"` and revokes other refresh tokens.
