@@ -1,5 +1,6 @@
 using FluentValidation;
 using HomeTour.Application.Auth;
+using HomeTour.Application.Services;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace HomeTour.Application;
@@ -10,6 +11,7 @@ public static class DependencyInjection
     {
         services.AddValidatorsFromAssembly(typeof(DependencyInjection).Assembly, includeInternalTypes: true);
         services.AddScoped<IAuthService, AuthService>();
+        services.AddScoped<IServiceCatalogService, ServiceCatalogService>();
         return services;
     }
 }

@@ -148,7 +148,7 @@ Subagents read **only** the brief sections listed in **Spec** plus the files lis
 - **Acceptance:** 10 rooms / 3 floors → floors with 4,3,3 rooms named `Phòng 1..10` continuously, floor `"1".."3"`; no floors → `Phòng 1..N`, floor null; defaults (AVAILABLE, rent, deposit, due day `paymentDate ?? 5`).
 - **Agent:** dotnet-implementer
 
-### P3-02 · Service catalog
+### P3-02 · Service catalog ✅
 - **Spec:** §5.3 Catalog, §3 Service
 - **Files:** `App/Services/*` (catalog service, DTOs), `Api/Controllers/ServicesController.cs`
 - **Acceptance:** `GET /api/services` returns active system services + my custom ones; `globalKey` searches by slug, accent-insensitive; `GET /api/services/default-selected`.

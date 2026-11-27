@@ -8,6 +8,7 @@ public interface IAppDbContext
 {
     DbSet<User> Users { get; }
     DbSet<RefreshToken> RefreshTokens { get; }
+    DbSet<Service> Services { get; }
 
     Task<int> SaveChangesAsync(CancellationToken ct = default);
 }
