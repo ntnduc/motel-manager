@@ -30,6 +30,11 @@ public record CreateInvoiceRequest(
     bool IsPassPreInvoice = false,
     bool SaveAsDraft = false);
 
+/// <summary>One edited line: SERVICE_FEE lines take HelperValue, other lines take Amount.</summary>
+public record UpdateInvoiceItemInput(Guid Id, decimal? Amount = null, decimal? HelperValue = null);
+
+public record UpdateInvoiceItemsRequest(Guid Id, IReadOnlyList<UpdateInvoiceItemInput> InvoiceItems);
+
 public record InvoiceCreatedDto(
     Guid Id,
     string Code,

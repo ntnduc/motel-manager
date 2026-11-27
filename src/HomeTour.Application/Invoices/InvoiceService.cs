@@ -144,11 +144,7 @@ public class InvoiceService(
         await db.SaveChangesAsync(ct);
         await tx.CommitAsync(ct);
 
-        return new InvoiceCreatedDto(invoice.Id, invoice.Code, invoice.ContractId, invoice.RoomId, invoice.PropertyId,
-            invoice.Status, invoice.BillingPeriodStart, invoice.BillingPeriodEnd, invoice.DueDate,
-            invoice.TotalAmount, invoice.PaidAmount, invoice.RemainingAmount, invoice.PreInvoiceId, invoice.Notes,
-            items.Select(i => new InvoiceItemDto(i.Id, i.Name, i.Amount, i.Type, i.ContractServiceId,
-                i.CalculationMethod, null, i.HelperValue, i.OldHelperValue)).ToList());
+        return ToDto(invoice, items);
     }
 
     private static bool IsCarryOverLine(InvoiceItemDto item) => item.Type == InvoiceItemType.OTHER
@@ -176,8 +172,18 @@ public class InvoiceService(
         var service = input.ContractServiceId is { } id ? contractServices.FirstOrDefault(s => s.Id == id) : null;
         if (service is null) throw new BusinessException("Dịch vụ không thuộc hợp đồng");
 
-        // Price, method and old reading come from the server, never from the client.
-        var helper = input.HelperValue;
+        item.Name = string.IsNullOrWhiteSpace(item.Name) ? service.Name : item.Name;
+        ApplyServiceFee(item, service, input.HelperValue, activeTenants);
+        return item;
+    }
+
+    /// <summary>
+    /// Recomputes a SERVICE_FEE line. Price, method and old reading come from the server, never from the client.
+    /// </summary>
+    private static void ApplyServiceFee(InvoiceItem item, Domain.Entities.ContractService service,
+        decimal? helperInput, int activeTenants)
+    {
+        var helper = helperInput;
         if (service.CalculationMethod == ServiceCalculationMethod.FIXED_PER_PERSON && helper is null)
             helper = activeTenants;
         var isMeter = service.CalculationMethod == ServiceCalculationMethod.PER_UNIT_SIMPLE;
@@ -186,14 +192,79 @@ public class InvoiceService(
         var result = ServiceAmountCalculator.Calculate(service.CalculationMethod, service.Price, helper, oldReading);
         if (!result.IsValid) throw new BusinessException(result.Error!);
 
-        item.Name = string.IsNullOrWhiteSpace(item.Name) ? service.Name : item.Name;
         item.Amount = result.Amount;
         item.ContractServiceId = service.Id;
         item.CalculationMethod = service.CalculationMethod;
         item.HelperValue = helper;
         item.OldHelperValue = oldReading;
-        return item;
     }
+
+    private static bool IsCarryOverItem(InvoiceItem item) =>
+        item.Metadata is not null && item.Metadata.Contains(InvoiceMetadata.CarryOverDebtType, StringComparison.Ordinal);
+
+    public async Task<InvoiceCreatedDto> ConfirmAsync(Guid id, CancellationToken ct = default)
+    {
+        await using var tx = await db.BeginTransactionAsync(ct);
+        var invoice = await db.LockByIdAsync<Invoice>(id, ct) ?? throw new NotFoundException("Hóa đơn không tồn tại");
+        await guard.EnsurePropertyAccessAsync(invoice.PropertyId, ct);
+
+        var items = await db.InvoiceItems.Where(i => i.InvoiceId == id).ToListAsync(ct);
+        if (invoice.Status == InvoiceStatus.PENDING) return ToDto(invoice, items);
+        if (invoice.Status != InvoiceStatus.DRAFT)
+            throw new BusinessException("Chỉ hóa đơn ở trạng thái nháp mới có thể xác nhận");
+
+        invoice.Status = InvoiceStatus.PENDING;
+        await meters.WriteAsync(items, ct);
+        await db.SaveChangesAsync(ct);
+        await tx.CommitAsync(ct);
+        return ToDto(invoice, items);
+    }
+
+    public async Task<InvoiceCreatedDto> UpdateItemsAsync(UpdateInvoiceItemsRequest request, CancellationToken ct = default)
+    {
+        await using var tx = await db.BeginTransactionAsync(ct);
+        var invoice = await db.LockByIdAsync<Invoice>(request.Id, ct) ?? throw new NotFoundException("Hóa đơn không tồn tại");
+        await guard.EnsurePropertyAccessAsync(invoice.PropertyId, ct);
+        if (invoice.Status != InvoiceStatus.DRAFT)
+            throw new BusinessException("Chỉ hóa đơn ở trạng thái nháp mới có thể cập nhật khoản mục");
+
+        var items = await db.InvoiceItems.Where(i => i.InvoiceId == invoice.Id).ToListAsync(ct);
+        var contractServices = await db.ContractServices.Where(s => s.ContractId == invoice.ContractId).ToListAsync(ct);
+        var activeTenants = await db.ContractClients
+            .CountAsync(c => c.ContractId == invoice.ContractId && c.IsActiveInContract, ct);
+
+        foreach (var input in request.InvoiceItems)
+        {
+            var item = items.FirstOrDefault(i => i.Id == input.Id)
+                ?? throw new BusinessException("Khoản mục không thuộc hóa đơn");
+            if (IsCarryOverItem(item)) throw new BusinessException("Không thể sửa khoản mục nợ hóa đơn cũ");
+
+            if (item.Type == InvoiceItemType.SERVICE_FEE)
+            {
+                var service = item.ContractServiceId is { } sid ? contractServices.FirstOrDefault(s => s.Id == sid) : null;
+                if (service is null) throw new BusinessException("Dịch vụ không thuộc hợp đồng");
+                ApplyServiceFee(item, service, input.HelperValue ?? item.HelperValue, activeTenants);
+            }
+            else
+            {
+                if (input.Amount is null or < 0) throw new BusinessException("Số tiền khoản mục không hợp lệ");
+                item.Amount = Money.RoundMoney(input.Amount.Value);
+            }
+        }
+
+        invoice.TotalAmount = Money.RoundMoney(items.Sum(i => i.Amount));
+        invoice.RemainingAmount = invoice.TotalAmount - invoice.PaidAmount;
+        await db.SaveChangesAsync(ct);
+        await tx.CommitAsync(ct);
+        return ToDto(invoice, items);
+    }
+
+    private static InvoiceCreatedDto ToDto(Invoice invoice, IEnumerable<InvoiceItem> items) =>
+        new(invoice.Id, invoice.Code, invoice.ContractId, invoice.RoomId, invoice.PropertyId,
+            invoice.Status, invoice.BillingPeriodStart, invoice.BillingPeriodEnd, invoice.DueDate,
+            invoice.TotalAmount, invoice.PaidAmount, invoice.RemainingAmount, invoice.PreInvoiceId, invoice.Notes,
+            items.Select(i => new InvoiceItemDto(i.Id, i.Name, i.Amount, i.Type, i.ContractServiceId,
+                i.CalculationMethod, null, i.HelperValue, i.OldHelperValue)).ToList());
 
     /// <summary>This month's due day clamped to the month length, never before today.</summary>
     public static DateOnly ResolveDueDate(DateOnly today, int paymentDueDay)

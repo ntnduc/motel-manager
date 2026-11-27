@@ -11,6 +11,13 @@ public class InvoiceController(IInvoiceService invoices) : ControllerBase
     public Task<InvoiceCreatedDto> Create([FromBody] CreateInvoiceRequest request, CancellationToken ct) =>
         invoices.CreateAsync(request, ct);
 
+    [HttpPatch("confirm/{id:guid}")]
+    public Task<InvoiceCreatedDto> Confirm(Guid id, CancellationToken ct) => invoices.ConfirmAsync(id, ct);
+
+    [HttpPatch("items")]
+    public Task<InvoiceCreatedDto> UpdateItems([FromBody] UpdateInvoiceItemsRequest request, CancellationToken ct) =>
+        invoices.UpdateItemsAsync(request, ct);
+
     [HttpGet("draft-for-contract/{contractId:guid}")]
     public Task<InvoiceDraftDto> GetDraftForContract(Guid contractId, CancellationToken ct) =>
         invoices.GetDraftForContractAsync(contractId, ct);

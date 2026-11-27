@@ -273,7 +273,7 @@ Subagents read **only** the brief sections listed in **Spec** plus the files lis
 - **Acceptance:** contract checks + messages; one non-cancelled invoice per contract per billing month; server recomputes every line and the total (client amounts ignored); carry-over debt rules (both branches) with `CARRY_OVER_DEBT` metadata and `preInvoiceId`; PENDING or DRAFT; meter readings written back when status is not DRAFT.
 - **Agent:** dotnet-implementer
 
-### P5-04 · Confirm draft + edit items
+### P5-04 · Confirm draft + edit items ✅
 - **Spec:** §7.3 confirm, items; §5.4 write-back
 - **Files:** `App/Invoices/InvoiceService.cs` (Confirm, UpdateItems), `Api/Controllers/InvoiceController.cs`
 - **Acceptance:** confirm DRAFT → PENDING (PENDING no-op, else message) and writes meter readings; edit items DRAFT only, carry-debt lines not editable, lines and totals recomputed.
