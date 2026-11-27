@@ -191,7 +191,7 @@ Subagents read **only** the brief sections listed in **Spec** plus the files lis
 - **Acceptance:** property config falls back to default; sequence row created on first use and locked `FOR UPDATE`; MONTHLY/YEARLY/WEEKLY(ISO)/NONE resets; `HD{date}{counter}` with `MMyy` and length 4 → `HD11260001`; no format → plain counter; must run inside the caller's transaction.
 - **Agent:** dotnet-implementer
 
-### P4-02 · Contract pure rules
+### P4-02 · Contract pure rules ✅
 - **Spec:** §6.1 steps 2 and 6, §6.2 "move the contract after the pre-invoice", §6.5 Room release rule
 - **Files:** `Domain/Rules/DateRangeRules.cs` (`Overlaps`), `Domain/Rules/ContractRules.cs` (`ResolveCreationOutcome`, `ResolveAfterPreInvoice`, `ResolveRoomAfterRelease`), `Tests/OverlapTests.cs`, `Tests/CreationOutcomeTests.cs`, `Tests/RoomReleaseTests.cs`
 - **Acceptance:** inclusive-by-day overlap with null endDate = open-ended; outcome table of §6.1 step 6 (4 cases); room release returns AVAILABLE only when started AND no other ACTIVE AND room OCCUPIED/PENDING_DEPOSIT, never touches MAINTENANCE/UNAVAILABLE. Tests cover every branch.
