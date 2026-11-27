@@ -255,7 +255,7 @@ Subagents read **only** the brief sections listed in **Spec** plus the files lis
 
 ## Phase 5: Invoices & Payments
 
-### P5-01 · Invoice pure rules
+### P5-01 · Invoice pure rules ✅
 - **Spec:** §5.4, §7.4 Calculation, §0.6
 - **Files:** `Domain/Rules/ServiceAmountCalculator.cs`, `Domain/Rules/InvoicePaymentRules.cs` (`CalculateInvoicePayment`, `ResolveInvoiceStatus`), `Tests/ServiceCalculationTests.cs`, `Tests/PaymentCalcTests.cs`, `Tests/InvoiceStatusResolveTests.cs`
 - **Acceptance:** each calculation method row of §5.4 incl. the meter error message; payment calc covers partial, full, carry-over with remaining > 0, carry-over with amount 0; status resolve covers PAID/PARTIALLY_PAID/OVERDUE/PENDING.
