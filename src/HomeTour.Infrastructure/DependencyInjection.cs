@@ -15,6 +15,9 @@ public static class DependencyInjection
     public static IServiceCollection AddInfrastructure(this IServiceCollection services, IConfiguration configuration)
     {
         services.AddSingleton<IClock, SystemClock>();
+        services.Configure<JwtOptions>(configuration.GetSection(JwtOptions.SectionName));
+        services.AddSingleton<ITokenService, JwtTokenService>();
+        services.AddSingleton<IPasswordHasher, PasswordHasherAdapter>();
         services.AddScoped<AuditInterceptor>();
         services.AddScoped<IPropertyAccessGuard, PropertyAccessGuard>();
         services.AddScoped<DataSeeder>();

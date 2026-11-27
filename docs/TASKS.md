@@ -117,7 +117,7 @@ Subagents read **only** the brief sections listed in **Spec** plus the files lis
 
 ## Phase 2: Auth
 
-### P2-01 · Token + password infrastructure
+### P2-01 · Token + password infrastructure ✅
 - **Spec:** §1 Auth, §4 Tokens
 - **Files:** `App/Abstractions/ITokenService.cs`, `App/Abstractions/IPasswordHasher.cs`, `Infra/Security/JwtTokenService.cs`, `Infra/Security/PasswordHasherAdapter.cs`, `Infra/Security/JwtOptions.cs`, `Api/Program.cs` (JwtBearer, `[Authorize]` by default)
 - **Acceptance:** access token 60 min with `sub`, `username`; refresh token random 64 bytes, stored as SHA-256 hash, 7 days; all endpoints require auth unless `[AllowAnonymous]`.

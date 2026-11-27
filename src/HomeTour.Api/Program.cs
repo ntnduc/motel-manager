@@ -8,6 +8,10 @@ using HomeTour.Application.Abstractions;
 using HomeTour.Application.Common;
 using Microsoft.AspNetCore.Mvc;
 using HomeTour.Infrastructure;
+using HomeTour.Infrastructure.Security;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.IdentityModel.Tokens;
 using Serilog;
 
 // Bootstrap logger so startup errors are written to the console too.
@@ -50,6 +54,33 @@ try
     builder.Services.AddHttpContextAccessor();
     builder.Services.AddScoped<ICurrentUser, HttpCurrentUser>();
     builder.Services.AddInfrastructure(builder.Configuration);
+    var jwt = builder.Configuration.GetSection(JwtOptions.SectionName).Get<JwtOptions>() ?? new JwtOptions();
+    if (string.IsNullOrWhiteSpace(jwt.Secret) || jwt.Secret.Length < 32)
+    {
+        throw new InvalidOperationException(
+            "Jwt:Secret is missing or shorter than 32 characters. Set it via user-secrets or environment variable Jwt__Secret.");
+    }
+    builder.Services
+        .AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
+        .AddJwtBearer(o =>
+        {
+            // Keep claim names as issued ("sub", "username") instead of mapping to legacy URIs.
+            o.MapInboundClaims = false;
+            o.TokenValidationParameters = new TokenValidationParameters
+            {
+                ValidateIssuer = true,
+                ValidIssuer = jwt.Issuer,
+                ValidateAudience = true,
+                ValidAudience = jwt.Audience,
+                ValidateIssuerSigningKey = true,
+                IssuerSigningKey = new SymmetricSecurityKey(System.Text.Encoding.UTF8.GetBytes(jwt.Secret)),
+                ValidateLifetime = true,
+                ClockSkew = TimeSpan.FromSeconds(30),
+            };
+        });
+    // Every endpoint requires auth unless marked [AllowAnonymous].
+    builder.Services.AddAuthorization(o =>
+        o.FallbackPolicy = new AuthorizationPolicyBuilder().RequireAuthenticatedUser().Build());
     builder.Services.AddEndpointsApiExplorer();
     builder.Services.AddSwaggerGen();
 
@@ -67,6 +98,7 @@ try
     app.UseSwagger();
     app.UseSwaggerUI();
 
+    app.UseAuthentication();
     app.UseAuthorization();
     app.MapControllers();
 
