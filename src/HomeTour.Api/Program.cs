@@ -1,6 +1,12 @@
 using System.Text.Json.Serialization;
 using HomeTour.Api.Auth;
+using HomeTour.Api.Common;
+using HomeTour.Api.Filters;
+using HomeTour.Api.Middleware;
+using HomeTour.Application;
 using HomeTour.Application.Abstractions;
+using HomeTour.Application.Common;
+using Microsoft.AspNetCore.Mvc;
 using HomeTour.Infrastructure;
 using Serilog;
 
@@ -17,8 +23,29 @@ try
         .Enrich.FromLogContext()
         .WriteTo.Console());
 
-    builder.Services.AddControllers()
-        .AddJsonOptions(o => o.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter()));
+    builder.Services.AddControllers(o =>
+        {
+            o.Filters.Add<FluentValidationFilter>();
+            o.Filters.Add<EnvelopeResultFilter>();
+        })
+        .AddJsonOptions(o => o.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter()))
+        .ConfigureApiBehaviorOptions(o => o.InvalidModelStateResponseFactory = ctx =>
+        {
+            // Model binding errors use the envelope (1001) instead of the default ProblemDetails 400.
+            var errors = ctx.ModelState
+                .Where(e => e.Value is { Errors.Count: > 0 })
+                .ToDictionary(
+                    e => string.Join('.', e.Key.TrimStart('$', '.').Split('.')
+                        .Select(System.Text.Json.JsonNamingPolicy.CamelCase.ConvertName)),
+                    e => e.Value!.Errors
+                        .Select(x => string.IsNullOrEmpty(x.ErrorMessage) ? "Dữ liệu không hợp lệ" : x.ErrorMessage)
+                        .ToArray());
+            return new ObjectResult(ApiResponse.Fail(ErrorCodes.ValidationError, "Dữ liệu không hợp lệ", errors))
+            {
+                StatusCode = StatusCodes.Status400BadRequest,
+            };
+        });
+    builder.Services.AddApplication();
     builder.Services.AddHttpContextAccessor();
     builder.Services.AddScoped<ICurrentUser, HttpCurrentUser>();
     builder.Services.AddInfrastructure(builder.Configuration);
@@ -28,6 +55,8 @@ try
     var app = builder.Build();
 
     app.UseSerilogRequestLogging();
+    app.UseMiddleware<ExceptionMiddleware>();
+    app.UseMiddleware<StatusCodeEnvelopeMiddleware>();
 
     app.UseSwagger();
     app.UseSwaggerUI();

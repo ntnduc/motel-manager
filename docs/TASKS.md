@@ -79,7 +79,7 @@ Subagents read **only** the brief sections listed in **Spec** plus the files lis
 - **Acceptance:** all 10 entities in §2 are filtered by `ownerId == currentUserId` (direct or via `propertyId`); an id outside the scope returns 404 `"Không tìm thấy dữ liệu!"`; `EnsurePropertyAccess(propertyId)` throws 403 `"Bạn không có quyền truy cập tài sản này"`; filters are bypassable with `IgnoreQueryFilters()` for jobs.
 - **Agent:** dotnet-implementer
 
-### P1-07 · Response envelope + exceptions + middleware
+### P1-07 · Response envelope + exceptions + middleware ✅
 - **Spec:** §2 Response envelope
 - **Files:** `App/Common/Exceptions/*.cs` (BusinessException 400, ValidationException 400, UnauthorizedException 401, ForbiddenException 403, NotFoundException 404, ConflictException 409 with `errors` payload), `Api/Common/ApiResponse.cs`, `Api/Common/ErrorCodes.cs`, `Api/Filters/EnvelopeResultFilter.cs`, `Api/Middleware/ExceptionMiddleware.cs`, FluentValidation auto-validation hookup in `Program.cs`
 - **Acceptance:** success and error bodies follow `{ code, success, message, data, errors }`; validation errors → 1001 with field errors; unhandled → 1500 without stack trace in production; 401/403 from the auth pipeline are also enveloped.
