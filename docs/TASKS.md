@@ -91,7 +91,7 @@ Subagents read **only** the brief sections listed in **Spec** plus the files lis
 - **Acceptance:** `?limit=10&offset=20&globalKey=a&filters[status]=ACTIVE&sort[createdAt]=DESC` binds; unknown filter/sort fields are ignored (no injection); returns `{ items, total, limit, offset }`; default limit 20, max 100.
 - **Agent:** dotnet-implementer
 
-### P1-09 · Text helpers: phone normalization, slug, row lock
+### P1-09 · Text helpers: phone normalization, slug, row lock ✅
 - **Spec:** §2 phone normalization, §3 Service.nameSlug, §0.5 row lock
 - **Files:** `Domain/Rules/PhoneNormalizer.cs`, `Domain/Rules/Slug.cs`, `Infra/Persistence/LockExtensions.cs` (`LockByIdAsync<T>` → `SELECT … FOR UPDATE`), `Tests/PhoneNormalizerTests.cs`, `Tests/SlugTests.cs`
 - **Acceptance:** `0912 345 678` → `+84912345678`; `84912…` → `+84912…`; `912…` → `+84912…`; `"Điện Nước"` → `dien-nuoc`; lock helper only works inside a transaction (throws otherwise).
