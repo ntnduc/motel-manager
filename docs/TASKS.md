@@ -325,7 +325,7 @@ Subagents read **only** the brief sections listed in **Spec** plus the files lis
 - **Acceptance:** PENDING + dueDate < today → true; PARTIALLY_PAID → false; dueDate == today → false; end status ENDED/EXPIRED by unpaid flag.
 - **Agent:** dotnet-implementer
 
-### P6-02 · StatusSyncService 🔍
+### P6-02 · StatusSyncService 🔍 ✅
 - **Spec:** §8.4 Rules + skeleton, §6.5 room release
 - **Files:** `App/Jobs/IStatusSyncService.cs`, `App/Jobs/StatusSyncService.cs`, `App/Jobs/StatusSyncResult.cs`
 - **Acceptance:** rules 1–5 in order; each entity in its own transaction with a row lock; errors logged and skipped (counted in `skipped`); `IgnoreQueryFilters` + explicit `ownerId` filter; SYSTEM change logs with the exact reasons; JobRun saved with counts; second run changes nothing.

@@ -40,10 +40,20 @@ public class AppDbContext : DbContext, IAppDbContext
     public DbSet<Ward> Wards => Set<Ward>();
     public DbSet<JobRun> JobRuns => Set<JobRun>();
 
-    public async Task<T?> LockByIdAsync<T>(Guid id, CancellationToken ct = default) where T : Domain.Common.BaseEntity
+    public Task<T?> LockByIdAsync<T>(Guid id, CancellationToken ct = default) where T : Domain.Common.BaseEntity
+        => LockByIdAsync<T>(id, false, ct);
+
+    public void ClearTracked() => ChangeTracker.Clear();
+
+    public async Task<T?> LockByIdAsync<T>(Guid id, bool ignoreQueryFilters, CancellationToken ct = default) where T : Domain.Common.BaseEntity
     {
-        if (!Database.IsRelational()) return await Set<T>().FirstOrDefaultAsync(x => x.Id == id, ct);
-        var locked = await LockExtensions.LockByIdAsync<T>(this, id, ignoreQueryFilters: false, ct: ct);
+        if (!Database.IsRelational())
+        {
+            IQueryable<T> q = Set<T>();
+            if (ignoreQueryFilters) q = q.IgnoreQueryFilters();
+            return await q.FirstOrDefaultAsync(x => x.Id == id, ct);
+        }
+        var locked = await LockExtensions.LockByIdAsync<T>(this, id, ignoreQueryFilters, ct);
         // Refresh in case a stale tracked copy was returned.
         if (locked is not null) await Entry(locked).ReloadAsync(ct);
         return locked;

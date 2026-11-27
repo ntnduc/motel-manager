@@ -24,6 +24,16 @@ public interface IAppDbContext
     DbSet<Province> Provinces { get; }
     DbSet<District> Districts { get; }
     DbSet<Ward> Wards { get; }
+    DbSet<JobRun> JobRuns { get; }
+
+    /// <summary>
+    /// Same as <see cref="LockByIdAsync{T}(Guid, CancellationToken)"/> but can bypass the ownership query filters,
+    /// for background jobs that run without a current user.
+    /// </summary>
+    Task<T?> LockByIdAsync<T>(Guid id, bool ignoreQueryFilters, CancellationToken ct = default) where T : Domain.Common.BaseEntity;
+
+    /// <summary>Detaches every tracked entity (used by jobs to discard a failed unit of work before continuing).</summary>
+    void ClearTracked();
 
     /// <summary>
     /// SELECT ... FOR UPDATE by id (ownership query filters still apply); requires an active transaction.

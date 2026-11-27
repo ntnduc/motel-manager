@@ -4,6 +4,7 @@ using HomeTour.Application.ContractClients;
 using HomeTour.Application.Contracts;
 using HomeTour.Application.ContractServices;
 using HomeTour.Application.Invoices;
+using HomeTour.Application.Jobs;
 using HomeTour.Application.Payments;
 using HomeTour.Application.Properties;
 using HomeTour.Application.Rooms;
@@ -31,6 +32,7 @@ public static class DependencyInjection
         services.AddScoped<IInvoiceService, InvoiceService>();
         services.AddScoped<IInvoicePaymentService, InvoicePaymentService>();
         services.AddScoped<IPaymentService, PaymentService>();
+        services.AddScoped<IStatusSyncService, StatusSyncService>();
         return services;
     }
 }
