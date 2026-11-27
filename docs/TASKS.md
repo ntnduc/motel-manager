@@ -239,7 +239,7 @@ Subagents read **only** the brief sections listed in **Spec** plus the files lis
 - **Acceptance:** add (duplicate message), list all/active, update, delete, move-out, move-in; primary tenant cannot be removed or moved out.
 - **Agent:** dotnet-implementer
 
-### P4-10 · Contract services endpoints
+### P4-10 · Contract services endpoints ✅
 - **Spec:** §5.3 Contract services
 - **Files:** `App/ContractServices/*`, `Api/Controllers/ContractServicesController.cs`
 - **Acceptance:** list all/enabled, update, delete, toggle, price, clone-from-property copies only missing services with enabled = true.

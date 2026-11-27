@@ -2,6 +2,7 @@ using FluentValidation;
 using HomeTour.Application.Auth;
 using HomeTour.Application.ContractClients;
 using HomeTour.Application.Contracts;
+using HomeTour.Application.ContractServices;
 using HomeTour.Application.Properties;
 using HomeTour.Application.Rooms;
 using HomeTour.Application.Services;
@@ -22,6 +23,7 @@ public static class DependencyInjection
         services.AddScoped<IContractChangeLogWriter, ContractChangeLogWriter>();
         services.AddScoped<IContractService, ContractService>();
         services.AddScoped<IContractClientService, ContractClientService>();
+        services.AddScoped<IContractServiceItemService, ContractServiceItemService>();
         return services;
     }
 }
