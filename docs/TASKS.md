@@ -49,7 +49,7 @@ Subagents read **only** the brief sections listed in **Spec** plus the files lis
 - **Acceptance:** `dotnet build` and `dotnet test` (0 tests) pass; Serilog writes to the console; `/swagger` loads; `docker compose up` starts Postgres.
 - **Agent:** dotnet-implementer
 
-### P1-02 · Domain primitives: enums, status groups, money, clock
+### P1-02 · Domain primitives: enums, status groups, money, clock ✅
 - **Spec:** §0.6, §3 Enums + Status groups
 - **Files:** `Domain/Common/BaseEntity.cs`, `Domain/Enums/*.cs` (RoomStatus, ContractStatus, InvoiceStatus, InvoiceItemType, ServiceCalculationMethod, PropertyRoomsStatus, PaymentType, CodeResetType, ChangeType, ChangeActor), `Domain/Constants/StatusGroups.cs`, `Domain/Constants/BusinessConstants.cs` (DATE_ALERT_THRESHOLD, CONTRACT_EXPIRING_DAYS), `Domain/Common/Money.cs` (`RoundMoney`), `App/Abstractions/IClock.cs` (`Now`, `Today` as DateOnly in Asia/Ho_Chi_Minh), `Infra/Time/SystemClock.cs`, `Tests/MoneyTests.cs`
 - **Acceptance:** enums serialize as strings; `RoundMoney(2.5m) == 3`, `RoundMoney(-2.5m) == -3`; `SystemClock.Today` uses the VN timezone (works on Windows and Linux ids).

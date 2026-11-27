@@ -1,3 +1,5 @@
+using System.Text.Json.Serialization;
+using HomeTour.Infrastructure;
 using Serilog;
 
 // Bootstrap logger so startup errors are written to the console too.
@@ -13,7 +15,9 @@ try
         .Enrich.FromLogContext()
         .WriteTo.Console());
 
-    builder.Services.AddControllers();
+    builder.Services.AddControllers()
+        .AddJsonOptions(o => o.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter()));
+    builder.Services.AddInfrastructure();
     builder.Services.AddEndpointsApiExplorer();
     builder.Services.AddSwaggerGen();
 
