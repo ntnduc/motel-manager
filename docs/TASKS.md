@@ -61,7 +61,7 @@ Subagents read **only** the brief sections listed in **Spec** plus the files lis
 - **Acceptance:** every table field from §3 exists with the right nullability; business dates are `DateOnly`; money is `decimal`; navigation properties for the FKs; `propertyId`/`ownerId` present on child tables listed in §2 ownership.
 - **Agent:** crud-scaffolder
 
-### P1-04 · EF Core DbContext + configurations
+### P1-04 · EF Core DbContext + configurations ✅
 - **Spec:** §0.5–0.6, §3
 - **Files:** `Infra/Persistence/AppDbContext.cs`, `Infra/Persistence/Configurations/*Configuration.cs`, `Infra/DependencyInjection.cs`
 - **Acceptance:** snake_case table/column names; `decimal(15,2)` for money; `date` for DateOnly; `jsonb` for metadata/oldValue/newValue/summary; uniques: users.username, users.email (filtered), users.phone (filtered), (propertyId, serviceId), (ownerId, phoneNumber), (propertyId, code) on contracts and invoices, (contractId, clientId), (code, propertyId) on sequences; soft-delete filter on files.

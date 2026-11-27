@@ -8,9 +8,9 @@ public class Property : BaseEntity
     public Guid OwnerId { get; set; }
     public string Name { get; set; } = null!;
     public string Address { get; set; } = null!;
-    public string ProvinceCode { get; set; } = null!;
-    public string DistrictCode { get; set; } = null!;
-    public string WardCode { get; set; } = null!;
+    public string? ProvinceCode { get; set; }
+    public string? DistrictCode { get; set; }
+    public string? WardCode { get; set; }
     public double? Latitude { get; set; }
     public double? Longitude { get; set; }
     public decimal DefaultRoomRent { get; set; }
