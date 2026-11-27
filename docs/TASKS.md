@@ -279,7 +279,7 @@ Subagents read **only** the brief sections listed in **Spec** plus the files lis
 - **Acceptance:** confirm DRAFT → PENDING (PENDING no-op, else message) and writes meter readings; edit items DRAFT only, carry-debt lines not editable, lines and totals recomputed.
 - **Agent:** dotnet-implementer
 
-### P5-05 · Record payment 🔍
+### P5-05 · Record payment 🔍 ✅
 - **Spec:** §7.4, §6.2 last bullet (contract move), §3 Payment
 - **Files:** `App/Invoices/InvoicePaymentService.cs`, `Api/Controllers/InvoiceController.cs`
 - **Acceptance:** lock invoice; status and amount messages of §7.4; DRAFT published in the same transaction (concurrency message); uses `CalculateInvoicePayment`; Payment row only when amount > 0; previous invoice in DEBT statuses → PAID, remaining 0; PAID + contract WAITING_PAYMENT_INVOICE → `ContractTransitions` move. Exposes an internal `ApplyPayment` reused by P5-08.

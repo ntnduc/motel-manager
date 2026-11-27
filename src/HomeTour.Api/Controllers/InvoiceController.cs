@@ -5,8 +5,12 @@ namespace HomeTour.Api.Controllers;
 
 [ApiController]
 [Route("api/invoice")]
-public class InvoiceController(IInvoiceService invoices) : ControllerBase
+public class InvoiceController(IInvoiceService invoices, IInvoicePaymentService payments) : ControllerBase
 {
+    [HttpPatch("payment")]
+    public Task<InvoiceCreatedDto> RecordPayment([FromBody] RecordPaymentRequest request, CancellationToken ct) =>
+        payments.RecordPaymentAsync(request, ct);
+
     [HttpPost]
     public Task<InvoiceCreatedDto> Create([FromBody] CreateInvoiceRequest request, CancellationToken ct) =>
         invoices.CreateAsync(request, ct);

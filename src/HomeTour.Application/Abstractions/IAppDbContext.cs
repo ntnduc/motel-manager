@@ -20,6 +20,7 @@ public interface IAppDbContext
     DbSet<ContractChangeDetail> ContractChangeDetails { get; }
     DbSet<Invoice> Invoices { get; }
     DbSet<InvoiceItem> InvoiceItems { get; }
+    DbSet<Payment> Payments { get; }
     DbSet<Province> Provinces { get; }
     DbSet<District> Districts { get; }
     DbSet<Ward> Wards { get; }
