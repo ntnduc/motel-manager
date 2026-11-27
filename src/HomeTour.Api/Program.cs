@@ -55,6 +55,11 @@ try
 
     var app = builder.Build();
 
+    if (app.Environment.IsDevelopment())
+    {
+        await app.MigrateAndSeedAsync();
+    }
+
     app.UseSerilogRequestLogging();
     app.UseMiddleware<ExceptionMiddleware>();
     app.UseMiddleware<StatusCodeEnvelopeMiddleware>();

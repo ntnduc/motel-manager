@@ -103,7 +103,7 @@ Subagents read **only** the brief sections listed in **Spec** plus the files lis
 - **Acceptance:** idempotent (runs at startup, inserts only missing rows); system services (ownerId null) e.g. Điện (PER_UNIT_SIMPLE), Nước, Internet, Rác, Gửi xe with `nameSlug`; CONTRACT `HD{date}{counter}` and INVOICE `HDN{date}{counter}` configs (length 4, MONTHLY, propertyId null); provinces/districts/wards loaded.
 - **Agent:** crud-scaffolder
 
-### P1-11 · Initial migration
+### P1-11 · Initial migration ✅
 - **Spec:** §1 Backend (code-first migrations)
 - **Files:** `Infra/Persistence/Migrations/*`, `Api/Program.cs` (apply migrations + seed at startup in Development)
 - **Acceptance:** `dotnet ef database update` on an empty DB creates all tables; app starts and seeds against docker Postgres.
