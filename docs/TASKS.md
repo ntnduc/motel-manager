@@ -197,7 +197,7 @@ Subagents read **only** the brief sections listed in **Spec** plus the files lis
 - **Acceptance:** inclusive-by-day overlap with null endDate = open-ended; outcome table of §6.1 step 6 (4 cases); room release returns AVAILABLE only when started AND no other ACTIVE AND room OCCUPIED/PENDING_DEPOSIT, never touches MAINTENANCE/UNAVAILABLE. Tests cover every branch.
 - **Agent:** dotnet-implementer
 
-### P4-03 · Pre-invoice builder (pure)
+### P4-03 · Pre-invoice builder (pure) ✅
 - **Spec:** §7.1, §0.6
 - **Files:** `Domain/Rules/PreInvoiceBuilder.cs`, `Tests/ProrationTests.cs`
 - **Acceptance:** `isPrepaidRoom && deposit == 0` → no invoice; period startDate..end of month; due = today+1; full month → full rent; partial → `RoundMoney(rent / daysInMonth × occupiedDays)`; deposit line when > 0; no items → null; tests for 1st-of-month, mid-month, Feb leap year, last day.
