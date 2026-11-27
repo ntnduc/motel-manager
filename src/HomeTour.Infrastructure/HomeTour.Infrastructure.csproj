@@ -11,4 +11,7 @@
     <ProjectReference Include="..\HomeTour.Application\HomeTour.Application.csproj" />
     <ProjectReference Include="..\HomeTour.Domain\HomeTour.Domain.csproj" />
   </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="Persistence\Seed\Data\*.json" />
+  </ItemGroup>
 </Project>

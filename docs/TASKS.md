@@ -97,7 +97,7 @@ Subagents read **only** the brief sections listed in **Spec** plus the files lis
 - **Acceptance:** `0912 345 678` → `+84912345678`; `84912…` → `+84912…`; `912…` → `+84912…`; `"Điện Nước"` → `dien-nuoc`; lock helper only works inside a transaction (throws otherwise).
 - **Agent:** dotnet-implementer
 
-### P1-10 · Seed: services catalog, code configs, VN locations
+### P1-10 · Seed: services catalog, code configs, VN locations ✅
 - **Spec:** §3 Service/CodeConfig/Location, §10 Code generation (seed line), §10 Location, Open question 2
 - **Files:** `Infra/Persistence/Seed/DataSeeder.cs`, `Infra/Persistence/Seed/Data/locations.json`, `Infra/Persistence/Seed/Data/services.json`
 - **Acceptance:** idempotent (runs at startup, inserts only missing rows); system services (ownerId null) e.g. Điện (PER_UNIT_SIMPLE), Nước, Internet, Rác, Gửi xe with `nameSlug`; CONTRACT `HD{date}{counter}` and INVOICE `HDN{date}{counter}` configs (length 4, MONTHLY, propertyId null); provinces/districts/wards loaded.

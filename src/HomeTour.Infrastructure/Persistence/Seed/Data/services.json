@@ -1,0 +1,13 @@
+{
+  "services": [
+    { "name": "Điện", "calculationMethod": "PER_UNIT_SIMPLE", "icon": "bolt", "defaultUnitName": "kWh", "price": 3500, "isDefaultSelected": true, "isActive": true },
+    { "name": "Nước", "calculationMethod": "PER_UNIT_SIMPLE", "icon": "water", "defaultUnitName": "m³", "price": 20000, "isDefaultSelected": true, "isActive": true },
+    { "name": "Internet", "calculationMethod": "FIXED_PER_ROOM", "icon": "wifi", "defaultUnitName": "phòng", "price": 100000, "isDefaultSelected": false, "isActive": true },
+    { "name": "Rác", "calculationMethod": "FIXED_PER_PERSON", "icon": "trash", "defaultUnitName": "người", "price": 20000, "isDefaultSelected": false, "isActive": true },
+    { "name": "Gửi xe", "calculationMethod": "FIXED_PER_NUMBER", "icon": "motorbike", "defaultUnitName": "xe", "price": 100000, "isDefaultSelected": false, "isActive": true }
+  ],
+  "codeConfigs": [
+    { "code": "CONTRACT", "format": "HD{date}{counter}", "formatDatePattern": "MMyy", "length": 4, "resetType": "MONTHLY" },
+    { "code": "INVOICE", "format": "HDN{date}{counter}", "formatDatePattern": "MMyy", "length": 4, "resetType": "MONTHLY" }
+  ]
+}

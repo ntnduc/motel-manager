@@ -1,6 +1,7 @@
 using HomeTour.Application.Abstractions;
 using HomeTour.Infrastructure.Persistence;
 using HomeTour.Infrastructure.Persistence.Interceptors;
+using HomeTour.Infrastructure.Persistence.Seed;
 using HomeTour.Infrastructure.Security;
 using HomeTour.Infrastructure.Time;
 using Microsoft.EntityFrameworkCore;
@@ -16,6 +17,7 @@ public static class DependencyInjection
         services.AddSingleton<IClock, SystemClock>();
         services.AddScoped<AuditInterceptor>();
         services.AddScoped<IPropertyAccessGuard, PropertyAccessGuard>();
+        services.AddScoped<DataSeeder>();
         services.AddDbContext<AppDbContext>((sp, options) => options
             .UseNpgsql(configuration.GetConnectionString("Default"))
             .UseSnakeCaseNamingConvention()

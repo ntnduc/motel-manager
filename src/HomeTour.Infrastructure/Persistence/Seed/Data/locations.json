@@ -1,0 +1,593 @@
+{
+ "provinces": [
+  {
+   "code": "01",
+   "name": "Hà Nội",
+   "fullName": "Thành phố Hà Nội",
+   "districts": [
+    {
+     "code": "001",
+     "name": "Ba Đình",
+     "fullName": "Quận Ba Đình",
+     "wards": [
+      {
+       "code": "00001",
+       "name": "Phúc Xá",
+       "fullName": "Phường Phúc Xá"
+      },
+      {
+       "code": "00004",
+       "name": "Trúc Bạch",
+       "fullName": "Phường Trúc Bạch"
+      },
+      {
+       "code": "00006",
+       "name": "Vĩnh Phúc",
+       "fullName": "Phường Vĩnh Phúc"
+      },
+      {
+       "code": "00007",
+       "name": "Cống Vị",
+       "fullName": "Phường Cống Vị"
+      },
+      {
+       "code": "00008",
+       "name": "Liễu Giai",
+       "fullName": "Phường Liễu Giai"
+      }
+     ]
+    },
+    {
+     "code": "002",
+     "name": "Hoàn Kiếm",
+     "fullName": "Quận Hoàn Kiếm",
+     "wards": [
+      {
+       "code": "00070",
+       "name": "Phúc Tân",
+       "fullName": "Phường Phúc Tân"
+      },
+      {
+       "code": "00073",
+       "name": "Đồng Xuân",
+       "fullName": "Phường Đồng Xuân"
+      },
+      {
+       "code": "00076",
+       "name": "Hàng Mã",
+       "fullName": "Phường Hàng Mã"
+      },
+      {
+       "code": "00079",
+       "name": "Hàng Buồm",
+       "fullName": "Phường Hàng Buồm"
+      },
+      {
+       "code": "00082",
+       "name": "Hàng Đào",
+       "fullName": "Phường Hàng Đào"
+      }
+     ]
+    },
+    {
+     "code": "005",
+     "name": "Cầu Giấy",
+     "fullName": "Quận Cầu Giấy",
+     "wards": []
+    },
+    {
+     "code": "006",
+     "name": "Đống Đa",
+     "fullName": "Quận Đống Đa",
+     "wards": []
+    }
+   ]
+  },
+  {
+   "code": "02",
+   "name": "Hà Giang",
+   "fullName": "Tỉnh Hà Giang",
+   "districts": []
+  },
+  {
+   "code": "04",
+   "name": "Cao Bằng",
+   "fullName": "Tỉnh Cao Bằng",
+   "districts": []
+  },
+  {
+   "code": "06",
+   "name": "Bắc Kạn",
+   "fullName": "Tỉnh Bắc Kạn",
+   "districts": []
+  },
+  {
+   "code": "08",
+   "name": "Tuyên Quang",
+   "fullName": "Tỉnh Tuyên Quang",
+   "districts": []
+  },
+  {
+   "code": "10",
+   "name": "Lào Cai",
+   "fullName": "Tỉnh Lào Cai",
+   "districts": []
+  },
+  {
+   "code": "11",
+   "name": "Điện Biên",
+   "fullName": "Tỉnh Điện Biên",
+   "districts": []
+  },
+  {
+   "code": "12",
+   "name": "Lai Châu",
+   "fullName": "Tỉnh Lai Châu",
+   "districts": []
+  },
+  {
+   "code": "14",
+   "name": "Sơn La",
+   "fullName": "Tỉnh Sơn La",
+   "districts": []
+  },
+  {
+   "code": "15",
+   "name": "Yên Bái",
+   "fullName": "Tỉnh Yên Bái",
+   "districts": []
+  },
+  {
+   "code": "17",
+   "name": "Hòa Bình",
+   "fullName": "Tỉnh Hòa Bình",
+   "districts": []
+  },
+  {
+   "code": "19",
+   "name": "Thái Nguyên",
+   "fullName": "Tỉnh Thái Nguyên",
+   "districts": []
+  },
+  {
+   "code": "20",
+   "name": "Lạng Sơn",
+   "fullName": "Tỉnh Lạng Sơn",
+   "districts": []
+  },
+  {
+   "code": "22",
+   "name": "Quảng Ninh",
+   "fullName": "Tỉnh Quảng Ninh",
+   "districts": []
+  },
+  {
+   "code": "24",
+   "name": "Bắc Giang",
+   "fullName": "Tỉnh Bắc Giang",
+   "districts": []
+  },
+  {
+   "code": "25",
+   "name": "Phú Thọ",
+   "fullName": "Tỉnh Phú Thọ",
+   "districts": []
+  },
+  {
+   "code": "26",
+   "name": "Vĩnh Phúc",
+   "fullName": "Tỉnh Vĩnh Phúc",
+   "districts": []
+  },
+  {
+   "code": "27",
+   "name": "Bắc Ninh",
+   "fullName": "Tỉnh Bắc Ninh",
+   "districts": []
+  },
+  {
+   "code": "30",
+   "name": "Hải Dương",
+   "fullName": "Tỉnh Hải Dương",
+   "districts": []
+  },
+  {
+   "code": "31",
+   "name": "Hải Phòng",
+   "fullName": "Thành phố Hải Phòng",
+   "districts": []
+  },
+  {
+   "code": "33",
+   "name": "Hưng Yên",
+   "fullName": "Tỉnh Hưng Yên",
+   "districts": []
+  },
+  {
+   "code": "34",
+   "name": "Thái Bình",
+   "fullName": "Tỉnh Thái Bình",
+   "districts": []
+  },
+  {
+   "code": "35",
+   "name": "Hà Nam",
+   "fullName": "Tỉnh Hà Nam",
+   "districts": []
+  },
+  {
+   "code": "36",
+   "name": "Nam Định",
+   "fullName": "Tỉnh Nam Định",
+   "districts": []
+  },
+  {
+   "code": "37",
+   "name": "Ninh Bình",
+   "fullName": "Tỉnh Ninh Bình",
+   "districts": []
+  },
+  {
+   "code": "38",
+   "name": "Thanh Hóa",
+   "fullName": "Tỉnh Thanh Hóa",
+   "districts": []
+  },
+  {
+   "code": "40",
+   "name": "Nghệ An",
+   "fullName": "Tỉnh Nghệ An",
+   "districts": []
+  },
+  {
+   "code": "42",
+   "name": "Hà Tĩnh",
+   "fullName": "Tỉnh Hà Tĩnh",
+   "districts": []
+  },
+  {
+   "code": "44",
+   "name": "Quảng Bình",
+   "fullName": "Tỉnh Quảng Bình",
+   "districts": []
+  },
+  {
+   "code": "45",
+   "name": "Quảng Trị",
+   "fullName": "Tỉnh Quảng Trị",
+   "districts": []
+  },
+  {
+   "code": "46",
+   "name": "Thừa Thiên Huế",
+   "fullName": "Tỉnh Thừa Thiên Huế",
+   "districts": []
+  },
+  {
+   "code": "48",
+   "name": "Đà Nẵng",
+   "fullName": "Thành phố Đà Nẵng",
+   "districts": [
+    {
+     "code": "491",
+     "name": "Thanh Khê",
+     "fullName": "Quận Thanh Khê",
+     "wards": [
+      {
+       "code": "20167",
+       "name": "Tam Thuận",
+       "fullName": "Phường Tam Thuận"
+      },
+      {
+       "code": "20170",
+       "name": "Thanh Khê Tây",
+       "fullName": "Phường Thanh Khê Tây"
+      },
+      {
+       "code": "20173",
+       "name": "Thanh Khê Đông",
+       "fullName": "Phường Thanh Khê Đông"
+      },
+      {
+       "code": "20176",
+       "name": "Xuân Hà",
+       "fullName": "Phường Xuân Hà"
+      },
+      {
+       "code": "20179",
+       "name": "Tân Chính",
+       "fullName": "Phường Tân Chính"
+      }
+     ]
+    },
+    {
+     "code": "492",
+     "name": "Hải Châu",
+     "fullName": "Quận Hải Châu",
+     "wards": [
+      {
+       "code": "20194",
+       "name": "Thanh Bình",
+       "fullName": "Phường Thanh Bình"
+      },
+      {
+       "code": "20197",
+       "name": "Thuận Phước",
+       "fullName": "Phường Thuận Phước"
+      },
+      {
+       "code": "20200",
+       "name": "Thạch Thang",
+       "fullName": "Phường Thạch Thang"
+      },
+      {
+       "code": "20203",
+       "name": "Hải Châu I",
+       "fullName": "Phường Hải Châu I"
+      },
+      {
+       "code": "20206",
+       "name": "Hải Châu II",
+       "fullName": "Phường Hải Châu II"
+      }
+     ]
+    },
+    {
+     "code": "493",
+     "name": "Sơn Trà",
+     "fullName": "Quận Sơn Trà",
+     "wards": []
+    },
+    {
+     "code": "494",
+     "name": "Ngũ Hành Sơn",
+     "fullName": "Quận Ngũ Hành Sơn",
+     "wards": []
+    }
+   ]
+  },
+  {
+   "code": "49",
+   "name": "Quảng Nam",
+   "fullName": "Tỉnh Quảng Nam",
+   "districts": []
+  },
+  {
+   "code": "51",
+   "name": "Quảng Ngãi",
+   "fullName": "Tỉnh Quảng Ngãi",
+   "districts": []
+  },
+  {
+   "code": "52",
+   "name": "Bình Định",
+   "fullName": "Tỉnh Bình Định",
+   "districts": []
+  },
+  {
+   "code": "54",
+   "name": "Phú Yên",
+   "fullName": "Tỉnh Phú Yên",
+   "districts": []
+  },
+  {
+   "code": "56",
+   "name": "Khánh Hòa",
+   "fullName": "Tỉnh Khánh Hòa",
+   "districts": []
+  },
+  {
+   "code": "58",
+   "name": "Ninh Thuận",
+   "fullName": "Tỉnh Ninh Thuận",
+   "districts": []
+  },
+  {
+   "code": "60",
+   "name": "Bình Thuận",
+   "fullName": "Tỉnh Bình Thuận",
+   "districts": []
+  },
+  {
+   "code": "62",
+   "name": "Kon Tum",
+   "fullName": "Tỉnh Kon Tum",
+   "districts": []
+  },
+  {
+   "code": "64",
+   "name": "Gia Lai",
+   "fullName": "Tỉnh Gia Lai",
+   "districts": []
+  },
+  {
+   "code": "66",
+   "name": "Đắk Lắk",
+   "fullName": "Tỉnh Đắk Lắk",
+   "districts": []
+  },
+  {
+   "code": "67",
+   "name": "Đắk Nông",
+   "fullName": "Tỉnh Đắk Nông",
+   "districts": []
+  },
+  {
+   "code": "68",
+   "name": "Lâm Đồng",
+   "fullName": "Tỉnh Lâm Đồng",
+   "districts": []
+  },
+  {
+   "code": "70",
+   "name": "Bình Phước",
+   "fullName": "Tỉnh Bình Phước",
+   "districts": []
+  },
+  {
+   "code": "72",
+   "name": "Tây Ninh",
+   "fullName": "Tỉnh Tây Ninh",
+   "districts": []
+  },
+  {
+   "code": "74",
+   "name": "Bình Dương",
+   "fullName": "Tỉnh Bình Dương",
+   "districts": []
+  },
+  {
+   "code": "75",
+   "name": "Đồng Nai",
+   "fullName": "Tỉnh Đồng Nai",
+   "districts": []
+  },
+  {
+   "code": "77",
+   "name": "Bà Rịa - Vũng Tàu",
+   "fullName": "Tỉnh Bà Rịa - Vũng Tàu",
+   "districts": []
+  },
+  {
+   "code": "79",
+   "name": "Hồ Chí Minh",
+   "fullName": "Thành phố Hồ Chí Minh",
+   "districts": [
+    {
+     "code": "760",
+     "name": "Quận 1",
+     "fullName": "Quận 1",
+     "wards": [
+      {
+       "code": "26734",
+       "name": "Tân Định",
+       "fullName": "Phường Tân Định"
+      },
+      {
+       "code": "26737",
+       "name": "Đa Kao",
+       "fullName": "Phường Đa Kao"
+      },
+      {
+       "code": "26740",
+       "name": "Bến Nghé",
+       "fullName": "Phường Bến Nghé"
+      },
+      {
+       "code": "26743",
+       "name": "Bến Thành",
+       "fullName": "Phường Bến Thành"
+      },
+      {
+       "code": "26746",
+       "name": "Nguyễn Thái Bình",
+       "fullName": "Phường Nguyễn Thái Bình"
+      }
+     ]
+    },
+    {
+     "code": "761",
+     "name": "Quận 12",
+     "fullName": "Quận 12",
+     "wards": []
+    },
+    {
+     "code": "764",
+     "name": "Gò Vấp",
+     "fullName": "Quận Gò Vấp",
+     "wards": []
+    },
+    {
+     "code": "765",
+     "name": "Bình Thạnh",
+     "fullName": "Quận Bình Thạnh",
+     "wards": []
+    },
+    {
+     "code": "770",
+     "name": "Quận 3",
+     "fullName": "Quận 3",
+     "wards": []
+    }
+   ]
+  },
+  {
+   "code": "80",
+   "name": "Long An",
+   "fullName": "Tỉnh Long An",
+   "districts": []
+  },
+  {
+   "code": "82",
+   "name": "Tiền Giang",
+   "fullName": "Tỉnh Tiền Giang",
+   "districts": []
+  },
+  {
+   "code": "83",
+   "name": "Bến Tre",
+   "fullName": "Tỉnh Bến Tre",
+   "districts": []
+  },
+  {
+   "code": "84",
+   "name": "Trà Vinh",
+   "fullName": "Tỉnh Trà Vinh",
+   "districts": []
+  },
+  {
+   "code": "86",
+   "name": "Vĩnh Long",
+   "fullName": "Tỉnh Vĩnh Long",
+   "districts": []
+  },
+  {
+   "code": "87",
+   "name": "Đồng Tháp",
+   "fullName": "Tỉnh Đồng Tháp",
+   "districts": []
+  },
+  {
+   "code": "89",
+   "name": "An Giang",
+   "fullName": "Tỉnh An Giang",
+   "districts": []
+  },
+  {
+   "code": "91",
+   "name": "Kiên Giang",
+   "fullName": "Tỉnh Kiên Giang",
+   "districts": []
+  },
+  {
+   "code": "92",
+   "name": "Cần Thơ",
+   "fullName": "Thành phố Cần Thơ",
+   "districts": []
+  },
+  {
+   "code": "93",
+   "name": "Hậu Giang",
+   "fullName": "Tỉnh Hậu Giang",
+   "districts": []
+  },
+  {
+   "code": "94",
+   "name": "Sóc Trăng",
+   "fullName": "Tỉnh Sóc Trăng",
+   "districts": []
+  },
+  {
+   "code": "95",
+   "name": "Bạc Liêu",
+   "fullName": "Tỉnh Bạc Liêu",
+   "districts": []
+  },
+  {
+   "code": "96",
+   "name": "Cà Mau",
+   "fullName": "Tỉnh Cà Mau",
+   "districts": []
+  }
+ ]
+}
