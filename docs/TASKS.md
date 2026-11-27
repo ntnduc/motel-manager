@@ -178,7 +178,7 @@ Subagents read **only** the brief sections listed in **Spec** plus the files lis
 - **Acceptance:** user `demo / Demo@123` exists with one property (default services, rooms from `RoomGenerator`); idempotent.
 - **Agent:** crud-scaffolder
 
-### G3 · Phase gate
+### G3 · Phase gate ✅
 - **Agent:** test-runner
 
 ---
