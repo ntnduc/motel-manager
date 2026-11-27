@@ -21,6 +21,7 @@ public static class DependencyInjection
         services.AddScoped<AuditInterceptor>();
         services.AddScoped<IPropertyAccessGuard, PropertyAccessGuard>();
         services.AddScoped<DataSeeder>();
+        services.AddScoped<IAppDbContext>(sp => sp.GetRequiredService<AppDbContext>());
         services.AddDbContext<AppDbContext>((sp, options) => options
             .UseNpgsql(configuration.GetConnectionString("Default"))
             .UseSnakeCaseNamingConvention()

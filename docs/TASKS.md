@@ -123,7 +123,7 @@ Subagents read **only** the brief sections listed in **Spec** plus the files lis
 - **Acceptance:** access token 60 min with `sub`, `username`; refresh token random 64 bytes, stored as SHA-256 hash, 7 days; all endpoints require auth unless `[AllowAnonymous]`.
 - **Agent:** dotnet-implementer
 
-### P2-02 · Register + login (with lockout)
+### P2-02 · Register + login (with lockout) ✅
 - **Spec:** §4 register, login; Open question 1
 - **Files:** `App/Auth/IAuthService.cs`, `App/Auth/AuthService.cs`, `App/Auth/AuthDtos.cs`, `App/Auth/AuthValidators.cs`
 - **Acceptance:** all register validation messages from §4; register returns tokens + user; wrong username or password → 401 `"Tên đăng nhập hoặc mật khẩu không đúng"`; inactive → `"Tài khoản đã bị khóa"`; 5 failures → locked 5 minutes; success resets the counter.
