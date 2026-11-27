@@ -1,3 +1,4 @@
+using HomeTour.Application.Abstractions;
 using HomeTour.Domain.Entities;
 using Microsoft.EntityFrameworkCore;
 
@@ -5,7 +6,15 @@ namespace HomeTour.Infrastructure.Persistence;
 
 public class AppDbContext : DbContext
 {
-    public AppDbContext(DbContextOptions<AppDbContext> options) : base(options) { }
+    private readonly ICurrentUser? _currentUser;
+
+    public AppDbContext(DbContextOptions<AppDbContext> options, ICurrentUser? currentUser = null) : base(options)
+    {
+        _currentUser = currentUser;
+    }
+
+    // Instance member: EF parameterizes it per context instance in query filters. Null => nothing matches.
+    private Guid? CurrentUserId => _currentUser?.UserId;
 
     public DbSet<User> Users => Set<User>();
     public DbSet<RefreshToken> RefreshTokens => Set<RefreshToken>();
@@ -41,5 +50,19 @@ public class AppDbContext : DbContext
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         modelBuilder.ApplyConfigurationsFromAssembly(typeof(AppDbContext).Assembly);
+
+        // All ownership filters live here: EF Core 8 allows only one HasQueryFilter per entity (last call wins).
+        // IgnoreQueryFilters() also drops soft-delete filters (FileCollection/FileEntry): callers must re-apply !IsDeleted.
+        modelBuilder.Entity<Property>().HasQueryFilter(e => e.OwnerId == CurrentUserId);
+        modelBuilder.Entity<Client>().HasQueryFilter(e => e.OwnerId == CurrentUserId);
+        modelBuilder.Entity<FileCollection>().HasQueryFilter(e => !e.IsDeleted && e.OwnerId == CurrentUserId);
+
+        modelBuilder.Entity<Room>().HasQueryFilter(e => Set<Property>().Any(p => p.Id == e.PropertyId && p.OwnerId == CurrentUserId));
+        modelBuilder.Entity<Contract>().HasQueryFilter(e => Set<Property>().Any(p => p.Id == e.PropertyId && p.OwnerId == CurrentUserId));
+        modelBuilder.Entity<ContractClient>().HasQueryFilter(e => Set<Property>().Any(p => p.Id == e.PropertyId && p.OwnerId == CurrentUserId));
+        modelBuilder.Entity<ContractService>().HasQueryFilter(e => Set<Property>().Any(p => p.Id == e.PropertyId && p.OwnerId == CurrentUserId));
+        modelBuilder.Entity<Invoice>().HasQueryFilter(e => Set<Property>().Any(p => p.Id == e.PropertyId && p.OwnerId == CurrentUserId));
+        modelBuilder.Entity<InvoiceItem>().HasQueryFilter(e => Set<Property>().Any(p => p.Id == e.PropertyId && p.OwnerId == CurrentUserId));
+        modelBuilder.Entity<Payment>().HasQueryFilter(e => Set<Property>().Any(p => p.Id == e.PropertyId && p.OwnerId == CurrentUserId));
     }
 }

@@ -8,8 +8,7 @@ public class FileCollectionConfiguration : IEntityTypeConfiguration<FileCollecti
 {
     public void Configure(EntityTypeBuilder<FileCollection> b)
     {
-        // Soft-delete filter only; ownership filters come in P1-06.
-        b.HasQueryFilter(x => !x.IsDeleted);
+        // Query filter (soft-delete + ownership) is defined in AppDbContext.OnModelCreating.
         b.HasOne(x => x.Owner).WithMany().HasForeignKey(x => x.OwnerId).OnDelete(DeleteBehavior.Restrict);
     }
 }

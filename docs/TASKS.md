@@ -73,7 +73,7 @@ Subagents read **only** the brief sections listed in **Spec** plus the files lis
 - **Acceptance:** Added entities get `createdBy/updatedBy/createdAt/updatedAt`; Modified entities only update the `updated*` fields; works with no user (job/seed: `createdBy = null`).
 - **Agent:** dotnet-implementer
 
-### P1-06 · Ownership global query filters + access guard 🔍
+### P1-06 · Ownership global query filters + access guard 🔍 ✅
 - **Spec:** §2 Ownership scoping, §8.4 last comment (IgnoreQueryFilters)
 - **Files:** `Infra/Persistence/AppDbContext.cs` (filters), `App/Abstractions/IPropertyAccessGuard.cs`, `Infra/Security/PropertyAccessGuard.cs`
 - **Acceptance:** all 10 entities in §2 are filtered by `ownerId == currentUserId` (direct or via `propertyId`); an id outside the scope returns 404 `"Không tìm thấy dữ liệu!"`; `EnsurePropertyAccess(propertyId)` throws 403 `"Bạn không có quyền truy cập tài sản này"`; filters are bypassable with `IgnoreQueryFilters()` for jobs.
