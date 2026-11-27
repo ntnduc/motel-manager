@@ -319,7 +319,7 @@ Subagents read **only** the brief sections listed in **Spec** plus the files lis
 
 ## Phase 6: Status job
 
-### P6-01 · Job decision helpers (pure)
+### P6-01 · Job decision helpers (pure) ✅
 - **Spec:** §8.4 last line, rule table
 - **Files:** `Domain/Rules/StatusSyncRules.cs` (`ShouldMarkOverdue`, `ResolveContractEndStatus`; reuse `ResolveRoomAfterRelease`), `Tests/StatusSyncRulesTests.cs`
 - **Acceptance:** PENDING + dueDate < today → true; PARTIALLY_PAID → false; dueDate == today → false; end status ENDED/EXPIRED by unpaid flag.
