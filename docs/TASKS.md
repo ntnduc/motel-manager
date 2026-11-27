@@ -233,7 +233,7 @@ Subagents read **only** the brief sections listed in **Spec** plus the files lis
 - **Acceptance:** list filters roomId/status/propertyId, search on code/tenant/room, newest first; detail includes services, tenants, room, invoices; edit rules and message of §6.7; history returns logs with details.
 - **Agent:** dotnet-implementer
 
-### P4-09 · Contract tenants endpoints
+### P4-09 · Contract tenants endpoints ✅
 - **Spec:** §6.7 Contract tenants, §2 phone normalization
 - **Files:** `App/ContractClients/*`, `Api/Controllers/ContractClientsController.cs`
 - **Acceptance:** add (duplicate message), list all/active, update, delete, move-out, move-in; primary tenant cannot be removed or moved out.
