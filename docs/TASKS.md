@@ -109,7 +109,7 @@ Subagents read **only** the brief sections listed in **Spec** plus the files lis
 - **Acceptance:** `dotnet ef database update` on an empty DB creates all tables; app starts and seeds against docker Postgres.
 - **Agent:** dotnet-implementer
 
-### G1 · Phase gate
+### G1 · Phase gate ✅
 - **Acceptance:** `dotnet build`, `dotnet test` green.
 - **Agent:** test-runner
 
