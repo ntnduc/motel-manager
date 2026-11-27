@@ -1,4 +1,5 @@
 using HomeTour.Application.Abstractions;
+using HomeTour.Infrastructure.Codes;
 using HomeTour.Infrastructure.Persistence;
 using HomeTour.Infrastructure.Persistence.Interceptors;
 using HomeTour.Infrastructure.Persistence.Seed;
@@ -20,6 +21,7 @@ public static class DependencyInjection
         services.AddSingleton<IPasswordHasher, PasswordHasherAdapter>();
         services.AddScoped<AuditInterceptor>();
         services.AddScoped<IPropertyAccessGuard, PropertyAccessGuard>();
+        services.AddScoped<ICodeGenerator, CodeGenerator>();
         services.AddScoped<DataSeeder>();
         services.AddScoped<IAppDbContext>(sp => sp.GetRequiredService<AppDbContext>());
         services.AddDbContext<AppDbContext>((sp, options) => options

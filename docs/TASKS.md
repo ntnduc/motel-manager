@@ -185,7 +185,7 @@ Subagents read **only** the brief sections listed in **Spec** plus the files lis
 
 ## Phase 4: Contracts
 
-### P4-01 · Code generation 🔍
+### P4-01 · Code generation 🔍 ✅
 - **Spec:** §10 Code generation, §3 CodeConfig/CodeSequence
 - **Files:** `Domain/Rules/CodeFormatter.cs` (pure: format + reset decision), `App/Abstractions/ICodeGenerator.cs`, `Infra/Codes/CodeGenerator.cs`, `Tests/CodeFormatterTests.cs`
 - **Acceptance:** property config falls back to default; sequence row created on first use and locked `FOR UPDATE`; MONTHLY/YEARLY/WEEKLY(ISO)/NONE resets; `HD{date}{counter}` with `MMyy` and length 4 → `HD11260001`; no format → plain counter; must run inside the caller's transaction.
