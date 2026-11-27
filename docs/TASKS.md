@@ -160,7 +160,7 @@ Subagents read **only** the brief sections listed in **Spec** plus the files lis
 - **Acceptance:** the three item cases of §5.3 behave as written; `removeIds` deletes mappings; runs inside the caller's transaction (no own commit).
 - **Agent:** dotnet-implementer
 
-### P3-04 · Property CRUD
+### P3-04 · Property CRUD ✅
 - **Spec:** §5.1, §2 Paging/Combo, §3 Property, §3 PropertyRoomsStatus
 - **Files:** `App/Properties/*` (service, DTOs, validators), `Api/Controllers/PropertyController.cs`
 - **Acceptance:** create = property (ownerId me) + services + generated rooms in one transaction; update with `removeServiceIds`; get with services; list with `statusRooms` and full address `"{address} - {ward} - {district} - {province}"`; delete guard message from §5.1; combo; paymentDate validation messages.

@@ -14,6 +14,7 @@ public static class DependencyInjection
         services.AddScoped<IAuthService, AuthService>();
         services.AddScoped<IServiceCatalogService, ServiceCatalogService>();
         services.AddScoped<IPropertyServiceManager, PropertyServiceManager>();
+        services.AddScoped<IPropertyService, PropertyAppService>();
         return services;
     }
 }

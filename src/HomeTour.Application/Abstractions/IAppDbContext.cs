@@ -10,6 +10,21 @@ public interface IAppDbContext
     DbSet<RefreshToken> RefreshTokens { get; }
     DbSet<Service> Services { get; }
     DbSet<PropertyService> PropertyServices { get; }
+    DbSet<Property> Properties { get; }
+    DbSet<Room> Rooms { get; }
+    DbSet<Contract> Contracts { get; }
+    DbSet<Invoice> Invoices { get; }
+    DbSet<Province> Provinces { get; }
+    DbSet<District> Districts { get; }
+    DbSet<Ward> Wards { get; }
 
     Task<int> SaveChangesAsync(CancellationToken ct = default);
+
+    /// <summary>Starts a unit of work; disposing without commit rolls back. No-op on non-relational providers.</summary>
+    Task<IAppTransaction> BeginTransactionAsync(CancellationToken ct = default);
+}
+
+public interface IAppTransaction : IAsyncDisposable
+{
+    Task CommitAsync(CancellationToken ct = default);
 }

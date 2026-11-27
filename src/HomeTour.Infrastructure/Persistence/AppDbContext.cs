@@ -40,6 +40,25 @@ public class AppDbContext : DbContext, IAppDbContext
     public DbSet<Ward> Wards => Set<Ward>();
     public DbSet<JobRun> JobRuns => Set<JobRun>();
 
+    public async Task<IAppTransaction> BeginTransactionAsync(CancellationToken ct = default)
+    {
+        // InMemory (tests) has no transactions: fall back to a no-op scope.
+        if (!Database.IsRelational()) return new NoopTransaction();
+        return new EfTransaction(await Database.BeginTransactionAsync(ct));
+    }
+
+    private sealed class NoopTransaction : IAppTransaction
+    {
+        public Task CommitAsync(CancellationToken ct = default) => Task.CompletedTask;
+        public ValueTask DisposeAsync() => ValueTask.CompletedTask;
+    }
+
+    private sealed class EfTransaction(Microsoft.EntityFrameworkCore.Storage.IDbContextTransaction inner) : IAppTransaction
+    {
+        public Task CommitAsync(CancellationToken ct = default) => inner.CommitAsync(ct);
+        public ValueTask DisposeAsync() => inner.DisposeAsync();
+    }
+
     protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder)
     {
         // Money: decimal(15,2). Instants: UTC timestamptz. DateOnly maps to date by default.
