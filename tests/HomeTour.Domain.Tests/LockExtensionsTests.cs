@@ -19,7 +19,7 @@ public class LockExtensionsTests
     {
         await using var db = new AppDbContext(
             new DbContextOptionsBuilder<AppDbContext>().UseInMemoryDatabase(Guid.NewGuid().ToString()).Options, new FakeUser());
-        var act = () => db.LockByIdAsync<Room>(Guid.NewGuid());
+        var act = () => LockExtensions.LockByIdAsync<Room>(db, Guid.NewGuid());
         await act.Should().ThrowAsync<InvalidOperationException>().WithMessage("*transaction*");
     }
 }

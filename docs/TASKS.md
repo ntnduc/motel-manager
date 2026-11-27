@@ -209,7 +209,7 @@ Subagents read **only** the brief sections listed in **Spec** plus the files lis
 - **Acceptance:** `Write(contract, changeType, reason, actor, metadata?, oldStatus?, newStatus?)` adds a log row and a `status` detail row when the status changed; no own commit.
 - **Agent:** dotnet-implementer
 
-### P4-05 · Create contract 🔍
+### P4-05 · Create contract 🔍 ✅
 - **Spec:** §6.1, §3 Contract/ContractClient/ContractService/Client/Invoice/InvoiceItem, §2 phone normalization
 - **Files:** `App/Contracts/ContractService.cs` (Create), `App/Contracts/ContractDtos.cs`, `App/Contracts/ContractValidators.cs`, `App/Contracts/ContractTransitions.cs` (shared: apply outcome to contract + room), `Api/Controllers/ContractController.cs`
 - **Acceptance:** steps 1–7 of §6.1 in one transaction with all messages; client reused by (ownerId, normalized phone); pre-invoice saved as DRAFT with an INVOICE code; response = detail + `preInvoiceId`.

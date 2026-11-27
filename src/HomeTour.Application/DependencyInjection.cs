@@ -19,6 +19,7 @@ public static class DependencyInjection
         services.AddScoped<IPropertyService, PropertyAppService>();
         services.AddScoped<IRoomService, RoomAppService>();
         services.AddScoped<IContractChangeLogWriter, ContractChangeLogWriter>();
+        services.AddScoped<IContractService, ContractService>();
         return services;
     }
 }

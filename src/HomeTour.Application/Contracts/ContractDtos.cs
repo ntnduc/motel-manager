@@ -1,0 +1,65 @@
+using HomeTour.Domain.Enums;
+
+namespace HomeTour.Application.Contracts;
+
+public class ContractClientInput
+{
+    public string FullName { get; set; } = string.Empty;
+    public string PhoneNumber { get; set; } = string.Empty;
+    public string? Email { get; set; }
+    public string? IdCardNumber { get; set; }
+    /// <summary>True for the primary tenant.</summary>
+    public bool IsLandlordClient { get; set; }
+    /// <summary>Null = contract start date.</summary>
+    public DateOnly? MoveInDate { get; set; }
+}
+
+public class ContractServiceInput
+{
+    public string Name { get; set; } = string.Empty;
+    public decimal Price { get; set; }
+    public ServiceCalculationMethod CalculationMethod { get; set; }
+    public bool IsEnabled { get; set; } = true;
+    public decimal? HelperValue { get; set; }
+    public string? Notes { get; set; }
+}
+
+public class CreateContractRequest
+{
+    public Guid PropertyId { get; set; }
+    public Guid RoomId { get; set; }
+    public DateOnly StartDate { get; set; }
+    public DateOnly? EndDate { get; set; }
+    public decimal RentAmountAgreed { get; set; }
+    public decimal? DepositAmountPaid { get; set; }
+    /// <summary>Null = number of tenants supplied.</summary>
+    public int? PartnerClientCount { get; set; }
+    public int PaymentDueDay { get; set; }
+    public string? ContractScanURL { get; set; }
+    public string? Notes { get; set; }
+    /// <summary>Null = true.</summary>
+    public bool? IsPrepaidRoom { get; set; }
+    public bool CarryDebtToNextInvoice { get; set; }
+    public List<ContractClientInput> ContractClient { get; set; } = [];
+    public List<ContractServiceInput> ContractServices { get; set; } = [];
+}
+
+public record ContractClientDto(
+    Guid Id, Guid ClientId, string Name, string PhoneNumber, bool IsLandlordClient,
+    DateOnly? MoveInDate, DateOnly? MoveOutDate, bool IsActiveInContract);
+
+public record ContractServiceDto(
+    Guid Id, string Name, decimal Price, ServiceCalculationMethod CalculationMethod, bool IsEnabled,
+    decimal? HelperValue, string? Notes);
+
+public record ContractInvoiceDto(
+    Guid Id, string Code, InvoiceStatus Status, DateOnly BillingPeriodStart, DateOnly BillingPeriodEnd,
+    DateOnly DueDate, decimal TotalAmount, decimal PaidAmount, decimal RemainingAmount);
+
+/// <summary>Contract detail; PreInvoiceId is only set by the create response.</summary>
+public record ContractDetailDto(
+    Guid Id, Guid PropertyId, string Code, Guid RoomId, string RoomName, int PartnerClientCount,
+    DateOnly StartDate, DateOnly? EndDate, decimal RentAmountAgreed, decimal DepositAmountPaid, int PaymentDueDay,
+    string? ContractScanURL, bool IsPrepaidRoom, ContractStatus Status, string? Notes, bool CarryDebtToNextInvoice,
+    IReadOnlyList<ContractClientDto> Clients, IReadOnlyList<ContractServiceDto> Services,
+    IReadOnlyList<ContractInvoiceDto> Invoices, Guid? PreInvoiceId);

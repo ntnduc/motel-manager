@@ -40,6 +40,15 @@ public class AppDbContext : DbContext, IAppDbContext
     public DbSet<Ward> Wards => Set<Ward>();
     public DbSet<JobRun> JobRuns => Set<JobRun>();
 
+    public async Task<T?> LockByIdAsync<T>(Guid id, CancellationToken ct = default) where T : Domain.Common.BaseEntity
+    {
+        if (!Database.IsRelational()) return await Set<T>().FirstOrDefaultAsync(x => x.Id == id, ct);
+        var locked = await LockExtensions.LockByIdAsync<T>(this, id, ignoreQueryFilters: false, ct: ct);
+        // Refresh in case a stale tracked copy was returned.
+        if (locked is not null) await Entry(locked).ReloadAsync(ct);
+        return locked;
+    }
+
     public async Task<IAppTransaction> BeginTransactionAsync(CancellationToken ct = default)
     {
         // InMemory (tests) has no transactions: fall back to a no-op scope.
