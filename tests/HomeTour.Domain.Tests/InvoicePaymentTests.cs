@@ -35,7 +35,8 @@ public class InvoicePaymentTests
         _db = new AppDbContext(
             new DbContextOptionsBuilder<AppDbContext>().UseInMemoryDatabase(Guid.NewGuid().ToString()).Options, user);
         _sut = new InvoicePaymentService(_db, new PropertyAccessGuard(_db, user),
-            new FixedClock(new DateOnly(2026, 3, 10)), new MeterReadingWriter(_db), new ContractChangeLogWriter(_db));
+            new FixedClock(new DateOnly(2026, 3, 10)), new MeterReadingWriter(_db),
+            new PreInvoiceContractMover(_db, new FixedClock(new DateOnly(2026, 3, 10)), new ContractChangeLogWriter(_db)));
     }
 
     private record Seeded(Invoice Invoice, Contract Contract, Room Room, ContractService Meter);

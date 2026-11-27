@@ -23,6 +23,7 @@ public static class DependencyInjection
         services.AddScoped<IPropertyService, PropertyAppService>();
         services.AddScoped<IRoomService, RoomAppService>();
         services.AddScoped<IContractChangeLogWriter, ContractChangeLogWriter>();
+        services.AddScoped<PreInvoiceContractMover>();
         services.AddScoped<IContractService, ContractService>();
         services.AddScoped<IContractClientService, ContractClientService>();
         services.AddScoped<IContractServiceItemService, ContractServiceItemService>();

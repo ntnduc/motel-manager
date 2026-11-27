@@ -10,6 +10,9 @@ public interface IContractService
     /// <summary>Spec 6.4: PENDING_START to ACTIVE, room becomes OCCUPIED.</summary>
     Task<ContractDetailDto> ActivateAsync(Guid id, ActivateContractRequest request, CancellationToken ct = default);
 
+    /// <summary>Spec 6.2: pays the first invoice of a WAITING_PAYMENT_INVOICE contract and moves the contract once it is paid.</summary>
+    Task<ContractDetailDto> ConfirmPaymentAsync(Guid id, ConfirmContractPaymentRequest request, CancellationToken ct = default);
+
     /// <summary>Spec 6.5: terminates/ends a contract, blocked by unpaid invoices, releases the room.</summary>
     Task<ContractDetailDto> DeactivateAsync(Guid id, DeactivateContractRequest request, CancellationToken ct = default);
 

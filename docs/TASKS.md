@@ -297,7 +297,7 @@ Subagents read **only** the brief sections listed in **Spec** plus the files lis
 - **Acceptance:** all list filters of §7.3 (statuses[], createdFrom/To inclusive by day, overdue=true) and search fields; detail includes contract, tenants, room, property, items, payments; payment update/delete return the exact §7.7 messages.
 - **Agent:** dotnet-implementer
 
-### P5-08 · Contract confirm-payment 🔍
+### P5-08 · Contract confirm-payment 🔍 ✅
 - **Spec:** §6.2
 - **Files:** `App/Contracts/ContractService.cs` (ConfirmPayment), `Api/Controllers/ContractController.cs`
 - **Acceptance:** status check, target = oldest unpaid invoice, payment via `ApplyPayment`, return early if not PAID, move contract (ACTIVE conflict message), change log STATUS_CHANGE with the §6.2 reason; one transaction.

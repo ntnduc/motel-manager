@@ -56,6 +56,15 @@ public class ActivateContractRequest
     public string? Reason { get; set; }
 }
 
+/// <summary>Spec 6.2 confirm-payment input; PaidAmount defaults to the remaining amount, PaymentMethod to CASH.</summary>
+public class ConfirmContractPaymentRequest
+{
+    public decimal? PaidAmount { get; set; }
+    public bool IsCarryOver { get; set; }
+    public string? PaymentMethod { get; set; }
+    public string? Notes { get; set; }
+}
+
 public class DeactivateContractRequest
 {
     public string Reason { get; set; } = string.Empty;

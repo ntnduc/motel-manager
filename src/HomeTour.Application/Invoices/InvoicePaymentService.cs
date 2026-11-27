@@ -15,7 +15,7 @@ public class InvoicePaymentService(
     IPropertyAccessGuard guard,
     IClock clock,
     MeterReadingWriter meters,
-    IContractChangeLogWriter changeLogs) : IInvoicePaymentService
+    PreInvoiceContractMover mover) : IInvoicePaymentService
 {
     public async Task<InvoiceCreatedDto> RecordPaymentAsync(RecordPaymentRequest request, CancellationToken ct = default)
     {
@@ -29,11 +29,14 @@ public class InvoicePaymentService(
     {
         var today = clock.Today;
 
-        // Unlocked, untracked peek at the status so a change between this read and the lock is detectable.
+        // Unlocked, untracked peek at status and contract so a status change between this read and the lock is detectable.
         var seen = await db.Invoices.AsNoTracking().Where(i => i.Id == request.Id)
-            .Select(i => new { i.Status }).FirstOrDefaultAsync(ct)
+            .Select(i => new { i.Status, i.ContractId }).FirstOrDefaultAsync(ct)
             ?? throw new NotFoundException("Hóa đơn không tồn tại");
 
+        // Lock order: contract, invoice, room (re-locking a contract the caller already holds is harmless).
+        var contract = await db.LockByIdAsync<Contract>(seen.ContractId, ct)
+            ?? throw new NotFoundException("Hợp đồng không tồn tại");
         var invoice = await db.LockByIdAsync<Invoice>(request.Id, ct)
             ?? throw new NotFoundException("Hóa đơn không tồn tại");
         await guard.EnsurePropertyAccessAsync(invoice.PropertyId, ct);
@@ -93,32 +96,10 @@ public class InvoicePaymentService(
 
         var moved = false;
         if (invoice.Status == InvoiceStatus.PAID)
-            moved = await MoveContractAsync(invoice, today, ct);
+            moved = await mover.MoveAsync(contract, ct);
 
         await db.SaveChangesAsync(ct);
         return new InvoicePaymentOutcome(ToDto(invoice, items), invoice.Status == InvoiceStatus.PAID, moved);
-    }
-
-    /// <summary>Moves a WAITING_PAYMENT_INVOICE contract after its first invoice is paid (spec 6.2).</summary>
-    private async Task<bool> MoveContractAsync(Invoice invoice, DateOnly today, CancellationToken ct)
-    {
-        var contract = await db.LockByIdAsync<Contract>(invoice.ContractId, ct);
-        if (contract is null || contract.Status != ContractStatus.WAITING_PAYMENT_INVOICE) return false;
-
-        var room = await db.LockByIdAsync<Room>(contract.RoomId, ct) ?? throw new NotFoundException("Phòng không tồn tại");
-        var outcome = ContractRules.ResolveAfterPreInvoice(contract.StartDate, today);
-        if (outcome.ContractStatus == ContractStatus.ACTIVE)
-        {
-            var otherActive = await db.Contracts.AnyAsync(
-                c => c.RoomId == room.Id && c.Id != contract.Id && c.Status == ContractStatus.ACTIVE, ct);
-            if (otherActive)
-                throw new BusinessException("Không thể kích hoạt hợp đồng vì đã có hợp đồng đang hoạt động cho phòng này");
-        }
-
-        var oldStatus = ContractTransitions.Apply(contract, room, outcome);
-        changeLogs.Write(contract, ChangeType.STATUS_CHANGE, "Xác nhận thanh toán hóa đơn đầu tiên", ChangeActor.USER,
-            oldStatus: oldStatus, newStatus: contract.Status);
-        return true;
     }
 
     private static InvoiceCreatedDto ToDto(Invoice invoice, IEnumerable<InvoiceItem> items) =>

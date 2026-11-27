@@ -1,6 +1,7 @@
 using HomeTour.Application.Abstractions;
 using HomeTour.Application.Common.Exceptions;
 using HomeTour.Application.Common.Paging;
+using HomeTour.Application.Invoices;
 using HomeTour.Domain.Constants;
 using HomeTour.Domain.Entities;
 using HomeTour.Domain.Enums;
@@ -15,8 +16,51 @@ public class ContractService(
     ICurrentUser currentUser,
     IClock clock,
     ICodeGenerator codes,
-    IContractChangeLogWriter changeLogs) : IContractService
+    IContractChangeLogWriter changeLogs,
+    IInvoicePaymentService payments,
+    PreInvoiceContractMover mover) : IContractService
 {
+    public async Task<ContractDetailDto> ConfirmPaymentAsync(Guid id, ConfirmContractPaymentRequest request, CancellationToken ct = default)
+    {
+        await using var tx = await db.BeginTransactionAsync(ct);
+
+        // Lock order: contract, invoice, room.
+        var contract = await db.LockByIdAsync<Contract>(id, ct) ?? throw new NotFoundException("Hợp đồng không tồn tại");
+        await guard.EnsurePropertyAccessAsync(contract.PropertyId, ct);
+        if (contract.Status != ContractStatus.WAITING_PAYMENT_INVOICE)
+            throw new BusinessException("Hợp đồng không ở trạng thái chờ xác nhận thanh toán");
+
+        var payable = new[] { InvoiceStatus.DRAFT, InvoiceStatus.PENDING, InvoiceStatus.PARTIALLY_PAID, InvoiceStatus.OVERDUE };
+        var target = await db.Invoices
+            .Where(i => i.ContractId == contract.Id && payable.Contains(i.Status))
+            .OrderBy(i => i.CreatedAt)
+            .FirstOrDefaultAsync(ct)
+            ?? throw new BusinessException("Không tìm thấy hóa đơn cần thanh toán");
+
+        if (target.RemainingAmount > 0)
+        {
+            var outcome = await payments.ApplyPaymentAsync(new RecordPaymentRequest(
+                target.Id, request.PaidAmount ?? target.RemainingAmount, request.IsCarryOver,
+                request.PaymentMethod, request.Notes), ct);
+            if (!outcome.IsPaid)
+            {
+                await tx.CommitAsync(ct);
+                return await LoadDetailAsync(contract.Id, ct);
+            }
+            // ApplyPayment already moved the contract when it ended PAID.
+            if (!outcome.ContractMoved) await mover.MoveAsync(contract, ct);
+        }
+        else
+        {
+            target.Status = InvoiceStatus.PAID;
+            await mover.MoveAsync(contract, ct);
+        }
+
+        await db.SaveChangesAsync(ct);
+        await tx.CommitAsync(ct);
+        return await LoadDetailAsync(contract.Id, ct);
+    }
+
     public async Task<ContractDetailDto> CreateAsync(CreateContractRequest request, CancellationToken ct = default)
     {
         var ownerId = currentUser.UserId ?? throw new UnauthorizedException();
