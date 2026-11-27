@@ -1,5 +1,6 @@
 using HomeTour.Application.Abstractions;
 using HomeTour.Infrastructure.Codes;
+using HomeTour.Infrastructure.Jobs;
 using HomeTour.Infrastructure.Persistence;
 using HomeTour.Infrastructure.Persistence.Interceptors;
 using HomeTour.Infrastructure.Persistence.Seed;
@@ -28,6 +29,11 @@ public static class DependencyInjection
             .UseNpgsql(configuration.GetConnectionString("Default"))
             .UseSnakeCaseNamingConvention()
             .AddInterceptors(sp.GetRequiredService<AuditInterceptor>()));
+        // Daily status job; can be turned off with Jobs:StatusSync:Enabled=false (tests, extra instances).
+        if (configuration.GetValue("Jobs:StatusSync:Enabled", true))
+        {
+            services.AddHostedService<StatusSyncHostedService>();
+        }
         return services;
     }
 }

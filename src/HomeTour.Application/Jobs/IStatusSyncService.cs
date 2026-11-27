@@ -7,4 +7,7 @@ public interface IStatusSyncService
     /// Saves a JobRun row with the counts.
     /// </summary>
     Task<StatusSyncResult> RunAsync(Guid? ownerId, DateOnly today, CancellationToken ct = default);
+
+    /// <summary>Latest status sync JobRun (by StartedAt desc), or null when the job never ran.</summary>
+    Task<JobRunDto?> GetLastRunAsync(CancellationToken ct = default);
 }

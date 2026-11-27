@@ -62,6 +62,23 @@ public class StatusSyncService(
         return r;
     }
 
+    public async Task<JobRunDto?> GetLastRunAsync(CancellationToken ct = default)
+    {
+        var run = await db.JobRuns.AsNoTracking()
+            .Where(j => j.JobName == JobName)
+            .OrderByDescending(j => j.StartedAt)
+            .FirstOrDefaultAsync(ct);
+        if (run is null) return null;
+
+        JsonElement? summary = null;
+        if (!string.IsNullOrWhiteSpace(run.Summary))
+        {
+            using var doc = JsonDocument.Parse(run.Summary);
+            summary = doc.RootElement.Clone();
+        }
+        return new JobRunDto(run.Id, run.JobName, run.StartedAt, run.FinishedAt, run.Status, summary, run.Error);
+    }
+
     // Rule 1: PENDING invoices past their due date become OVERDUE.
     private async Task<int> MarkOverdueInvoices(Guid? ownerId, DateOnly today, StatusSyncResult r, CancellationToken ct)
     {

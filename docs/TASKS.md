@@ -331,7 +331,7 @@ Subagents read **only** the brief sections listed in **Spec** plus the files lis
 - **Acceptance:** rules 1–5 in order; each entity in its own transaction with a row lock; errors logged and skipped (counted in `skipped`); `IgnoreQueryFilters` + explicit `ownerId` filter; SYSTEM change logs with the exact reasons; JobRun saved with counts; second run changes nothing.
 - **Agent:** dotnet-implementer
 
-### P6-03 · Hosted service + manual trigger
+### P6-03 · Hosted service + manual trigger ✅
 - **Spec:** §8.4 Schedule + skeleton, Open question 3
 - **Files:** `Infra/Jobs/StatusSyncHostedService.cs`, `Api/Controllers/JobsController.cs`, `Api/Program.cs`
 - **Acceptance:** runs once at startup then on `5 0 * * *` Asia/Ho_Chi_Minh (Cronos); `POST /api/jobs/status-sync` runs for the current user only and returns the result; `GET /api/jobs/status-sync/last` returns the latest JobRun.
