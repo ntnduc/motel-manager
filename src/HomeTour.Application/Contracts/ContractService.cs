@@ -32,13 +32,7 @@ public class ContractService(
             throw new BusinessException("Phòng đang không sẵn sàng để cho thuê!");
 
         // Step 2: no overlap with slot-blocking contracts of the room.
-        var blocking = StatusGroups.SLOT_BLOCKING_CONTRACT_STATUSES.ToList();
-        var existing = await db.Contracts.AsNoTracking()
-            .Where(c => c.RoomId == room.Id && blocking.Contains(c.Status))
-            .Select(c => new { c.StartDate, c.EndDate })
-            .ToListAsync(ct);
-        if (existing.Any(c => DateRangeRules.Overlaps(request.StartDate, request.EndDate, c.StartDate, c.EndDate)))
-            throw new BusinessException("Phòng đã có hợp đồng trong khoảng thời gian này");
+        await EnsureNoOverlapAsync(room.Id, request.StartDate, request.EndDate, null, ct);
 
         // Step 3: tenants.
         var tenants = request.ContractClient;
@@ -239,6 +233,110 @@ public class ContractService(
 
         changeLogs.Write(contract, ChangeType.TERMINATE, request.Reason.Trim(), ChangeActor.USER,
             oldStatus: oldStatus, newStatus: contract.Status);
+
+        await db.SaveChangesAsync(ct);
+        await tx.CommitAsync(ct);
+        return await LoadDetailAsync(contract.Id, ct);
+    }
+
+    /// <summary>Spec 6.1 step 2: throws when the range overlaps a slot-blocking contract of the room (optionally excluding one).</summary>
+    private async Task EnsureNoOverlapAsync(Guid roomId, DateOnly start, DateOnly? end, Guid? excludeContractId, CancellationToken ct)
+    {
+        var blocking = StatusGroups.SLOT_BLOCKING_CONTRACT_STATUSES.ToList();
+        var existing = await db.Contracts.AsNoTracking()
+            .Where(c => c.RoomId == roomId && blocking.Contains(c.Status) && c.Id != excludeContractId)
+            .Select(c => new { c.StartDate, c.EndDate })
+            .ToListAsync(ct);
+        if (existing.Any(c => DateRangeRules.Overlaps(start, end, c.StartDate, c.EndDate)))
+            throw new BusinessException("Phòng đã có hợp đồng trong khoảng thời gian này");
+    }
+
+    public async Task<ContractDetailDto> RenewAsync(Guid id, RenewContractRequest request, CancellationToken ct = default)
+    {
+        var today = clock.Today;
+        await using var tx = await db.BeginTransactionAsync(ct);
+
+        var old = await db.LockByIdAsync<Contract>(id, ct) ?? throw new NotFoundException("Hợp đồng không tồn tại");
+        await guard.EnsurePropertyAccessAsync(old.PropertyId, ct);
+        if (old.Status is not (ContractStatus.ACTIVE or ContractStatus.EXPIRED))
+            throw new BusinessException("Chỉ có thể gia hạn hợp đồng đang hoạt động hoặc đã hết hạn");
+        if (old.EndDate is not { } oldEnd)
+            throw new BusinessException("Hợp đồng không có ngày kết thúc nên không thể gia hạn");
+
+        var start = oldEnd.AddDays(1);
+        if (request.NewEndDate is { } ne && ne < start)
+            throw new BusinessException("Ngày kết thúc mới phải sau ngày kết thúc của hợp đồng hiện tại");
+        if (request.RentAmountAgreed is < 0)
+            throw new BusinessException("Giá thuê không hợp lệ");
+
+        var room = await db.LockByIdAsync<Room>(old.RoomId, ct) ?? throw new NotFoundException("Phòng không tồn tại");
+        await EnsureNoOverlapAsync(room.Id, start, request.NewEndDate, old.Id, ct);
+
+        var contract = new Contract
+        {
+            Id = Guid.NewGuid(),
+            PropertyId = old.PropertyId,
+            RoomId = room.Id,
+            PartnerClientCount = old.PartnerClientCount,
+            StartDate = start,
+            EndDate = request.NewEndDate,
+            RentAmountAgreed = request.RentAmountAgreed ?? old.RentAmountAgreed,
+            DepositAmountPaid = 0, // the deposit carries over from the old contract
+            PaymentDueDay = old.PaymentDueDay,
+            ContractScanURL = null,
+            IsPrepaidRoom = old.IsPrepaidRoom,
+            Notes = old.Notes,
+            CarryDebtToNextInvoice = old.CarryDebtToNextInvoice,
+            Status = ContractStatus.DRAFT,
+        };
+
+        var tenants = await db.ContractClients.AsNoTracking()
+            .Where(x => x.ContractId == old.Id && x.IsActiveInContract).ToListAsync(ct);
+        foreach (var t in tenants)
+            db.ContractClients.Add(new ContractClient
+            {
+                Id = Guid.NewGuid(),
+                ContractId = contract.Id,
+                ClientId = t.ClientId,
+                PropertyId = contract.PropertyId,
+                Name = t.Name,
+                IsLandlordClient = t.IsLandlordClient,
+                MoveInDate = start,
+                IsActiveInContract = true,
+            });
+
+        var services = await db.ContractServices.AsNoTracking().Where(x => x.ContractId == old.Id).ToListAsync(ct);
+        foreach (var s in services)
+            db.ContractServices.Add(new Domain.Entities.ContractService
+            {
+                Id = Guid.NewGuid(),
+                ContractId = contract.Id,
+                PropertyId = contract.PropertyId,
+                Name = s.Name,
+                Price = s.Price,
+                CalculationMethod = s.CalculationMethod,
+                IsEnabled = s.IsEnabled,
+                HelperValue = s.HelperValue,
+                Notes = s.Notes,
+            });
+
+        contract.Code = await codes.NextAsync("CONTRACT", contract.PropertyId, ct);
+        db.Contracts.Add(contract);
+        await db.SaveChangesAsync(ct);
+
+        // No deposit and no pre-invoice: the new contract is ACTIVE once started, otherwise PENDING_START.
+        var outcome = ContractRules.ResolveCreationOutcome(false, start, today);
+        var draftStatus = ContractTransitions.Apply(contract, room, outcome);
+        changeLogs.Write(contract, ChangeType.EXTEND, $"Gia hạn từ hợp đồng {old.Code}", ChangeActor.USER,
+            oldStatus: draftStatus, newStatus: contract.Status);
+
+        // Old contract ends unless it still has unpaid invoices.
+        var debt = StatusGroups.DEBT_INVOICE_STATUSES.ToList();
+        var hasUnpaid = await db.Invoices.AnyAsync(i => i.ContractId == old.Id && debt.Contains(i.Status), ct);
+        var previous = old.Status;
+        if (!hasUnpaid) old.Status = ContractStatus.ENDED;
+        changeLogs.Write(old, ChangeType.EXTEND, $"Gia hạn sang hợp đồng {contract.Code}", ChangeActor.USER,
+            oldStatus: previous, newStatus: old.Status);
 
         await db.SaveChangesAsync(ct);
         await tx.CommitAsync(ct);

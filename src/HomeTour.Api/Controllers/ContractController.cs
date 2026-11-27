@@ -18,4 +18,8 @@ public class ContractController(IContractService contracts) : ControllerBase
     [HttpPost("{id:guid}/deactivate")]
     public Task<ContractDetailDto> Deactivate(Guid id, DeactivateContractRequest request, CancellationToken ct) =>
         contracts.DeactivateAsync(id, request, ct);
+
+    [HttpPost("{id:guid}/renew")]
+    public Task<ContractDetailDto> Renew(Guid id, RenewContractRequest request, CancellationToken ct) =>
+        contracts.RenewAsync(id, request, ct);
 }

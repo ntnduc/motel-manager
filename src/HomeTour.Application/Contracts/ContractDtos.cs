@@ -44,6 +44,13 @@ public class CreateContractRequest
     public List<ContractServiceInput> ContractServices { get; set; } = [];
 }
 
+public class RenewContractRequest
+{
+    public DateOnly? NewEndDate { get; set; }
+    /// <summary>Null = keep the old rent.</summary>
+    public decimal? RentAmountAgreed { get; set; }
+}
+
 public class ActivateContractRequest
 {
     public string? Reason { get; set; }

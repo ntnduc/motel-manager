@@ -221,7 +221,7 @@ Subagents read **only** the brief sections listed in **Spec** plus the files lis
 - **Acceptance:** activate only from PENDING_START, room OCCUPIED, fails with the "đã có hợp đồng đang hoạt động" message; terminate validates reason/status, blocks with 409 and the exact `errors` payload of §6.5 (DRAFT included only when WAITING_PAYMENT_INVOICE); room release via `ResolveRoomAfterRelease`; optional terminationDate sets endDate; contract row locked; change log TERMINATE.
 - **Agent:** dotnet-implementer
 
-### P4-07 · Renew 🔍
+### P4-07 · Renew 🔍 ✅
 - **Spec:** §6.6, §6.1 step 2
 - **Files:** `App/Contracts/ContractService.cs` (Renew), `Api/Controllers/ContractController.cs`
 - **Acceptance:** only ACTIVE/EXPIRED; new contract starts the day after the old endDate (error if old endDate is null), copies tenants, services and terms, deposit 0, overlap rule applied (excluding the old contract); old contract → ENDED if no unpaid invoice, else stays EXPIRED; change logs EXTEND on both.
