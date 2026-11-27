@@ -51,3 +51,17 @@ public class CreateContractRequestValidator : AbstractValidator<CreateContractRe
         RuleForEach(x => x.ContractServices).SetValidator(new ContractServiceInputValidator());
     }
 }
+
+public class UpdateContractRequestValidator : AbstractValidator<UpdateContractRequest>
+{
+    public UpdateContractRequestValidator()
+    {
+        RuleFor(x => x.Id).NotEmpty().WithMessage("Hợp đồng không tồn tại");
+        RuleFor(x => x.RentAmountAgreed).GreaterThanOrEqualTo(0).When(x => x.RentAmountAgreed.HasValue)
+            .WithMessage("Giá thuê không hợp lệ");
+        RuleFor(x => x.DepositAmountPaid).GreaterThanOrEqualTo(0).When(x => x.DepositAmountPaid.HasValue)
+            .WithMessage("Tiền cọc không hợp lệ");
+        RuleFor(x => x.PaymentDueDay).InclusiveBetween(1, 31).When(x => x.PaymentDueDay.HasValue)
+            .WithMessage("Ngày thanh toán không hợp lệ!");
+    }
+}

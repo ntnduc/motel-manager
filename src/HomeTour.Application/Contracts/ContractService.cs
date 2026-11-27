@@ -1,5 +1,6 @@
 using HomeTour.Application.Abstractions;
 using HomeTour.Application.Common.Exceptions;
+using HomeTour.Application.Common.Paging;
 using HomeTour.Domain.Constants;
 using HomeTour.Domain.Entities;
 using HomeTour.Domain.Enums;
@@ -342,6 +343,141 @@ public class ContractService(
         await tx.CommitAsync(ct);
         return await LoadDetailAsync(contract.Id, ct);
     }
+
+    private static readonly FilterMap<Contract> Filters = new()
+    {
+        ["propertyId"] = (q, v) => FilterParse.Guid(v, out var id) ? q.Where(x => x.PropertyId == id) : q,
+        ["roomId"] = (q, v) => FilterParse.Guid(v, out var id) ? q.Where(x => x.RoomId == id) : q,
+        ["status"] = (q, v) => FilterParse.Enum<ContractStatus>(v, out var s) ? q.Where(x => x.Status == s) : q,
+    };
+
+    private static readonly SortMap<Contract> Sorts = new()
+    {
+        ["code"] = x => x.Code,
+        ["startDate"] = x => x.StartDate,
+        ["status"] = x => x.Status,
+        ["createdAt"] = x => x.CreatedAt,
+    };
+
+    private static ContractListItemDto ToListItem(Contract c) => new(
+        c.Id, c.PropertyId, c.Code, c.RoomId, c.Room.Name, c.Status, c.StartDate, c.EndDate,
+        c.RentAmountAgreed, c.DepositAmountPaid,
+        c.Clients.Where(x => x.IsLandlordClient).Select(x => x.Name).FirstOrDefault(), c.CreatedAt);
+
+    public async Task<PagedResult<ContractListItemDto>> ListAsync(PagedQuery query, CancellationToken ct = default)
+    {
+        // An explicit foreign propertyId filter is a 403, not an empty page.
+        if (query.Filters.TryGetValue("propertyId", out var pid) && Guid.TryParse(pid, out var propertyId))
+            await guard.EnsurePropertyAccessAsync(propertyId, ct);
+
+        var page = await db.Contracts.AsNoTracking().Include(c => c.Room).Include(c => c.Clients).ToPagedResultAsync(
+            query, Filters, Sorts,
+            q => q.OrderByDescending(x => x.CreatedAt),
+            (q, key) =>
+            {
+                var k = key.ToLower();
+                return q.Where(x => x.Code.ToLower().Contains(k) || x.Room.Name.ToLower().Contains(k)
+                    || x.Clients.Any(t => t.Name.ToLower().Contains(k)));
+            }, ct);
+
+        var items = page.Items.Select(ToListItem).ToList();
+        return new PagedResult<ContractListItemDto>(items, page.Total, page.Limit, page.Offset);
+    }
+
+    public Task<ContractDetailDto> GetAsync(Guid id, CancellationToken ct = default) => LoadDetailAsync(id, ct);
+
+    public async Task<IReadOnlyList<ContractListItemDto>> GetByRoomAsync(Guid roomId, CancellationToken ct = default)
+    {
+        if (!await db.Rooms.AnyAsync(r => r.Id == roomId, ct)) throw new NotFoundException("Phòng không tồn tại");
+        var list = await db.Contracts.AsNoTracking().Include(c => c.Room).Include(c => c.Clients)
+            .Where(c => c.RoomId == roomId).OrderByDescending(c => c.CreatedAt).ToListAsync(ct);
+        return list.Select(ToListItem).ToList();
+    }
+
+    public async Task<IReadOnlyList<ContractChangeLogDto>> GetHistoryAsync(Guid id, CancellationToken ct = default)
+    {
+        if (!await db.Contracts.AnyAsync(c => c.Id == id, ct)) throw new NotFoundException("Hợp đồng không tồn tại");
+        var logs = await db.ContractChangeLogs.AsNoTracking().Include(l => l.Details)
+            .Where(l => l.ContractId == id).OrderByDescending(l => l.CreatedAt).ToListAsync(ct);
+        return logs.Select(l => new ContractChangeLogDto(l.Id, l.ChangeType, l.ChangeReason, l.Metadata, l.Actor,
+            l.CreatedAt,
+            l.Details.OrderBy(d => d.Field).Select(d => new ContractChangeDetailDto(d.Id, d.Field, d.OldValue, d.NewValue))
+                .ToList())).ToList();
+    }
+
+    public async Task<ContractDetailDto> UpdateAsync(UpdateContractRequest request, CancellationToken ct = default)
+    {
+        await using var tx = await db.BeginTransactionAsync(ct);
+
+        var contract = await db.LockByIdAsync<Contract>(request.Id, ct) ?? throw new NotFoundException("Hợp đồng không tồn tại");
+        await guard.EnsurePropertyAccessAsync(contract.PropertyId, ct);
+        if (contract.Status is ContractStatus.ENDED or ContractStatus.TERMINATED_EARLY)
+            throw new BusinessException("Không thể sửa hợp đồng đã kết thúc");
+
+        var changes = new List<(string Field, object? Old, object? New)>();
+
+        var newNotes = request.Notes is null ? contract.Notes : NullIfEmpty(request.Notes);
+        if (newNotes != contract.Notes) { changes.Add(("notes", contract.Notes, newNotes)); contract.Notes = newNotes; }
+        var newScan = request.ContractScanURL is null ? contract.ContractScanURL : NullIfEmpty(request.ContractScanURL);
+        if (newScan != contract.ContractScanURL)
+        {
+            changes.Add(("contractScanURL", contract.ContractScanURL, newScan));
+            contract.ContractScanURL = newScan;
+        }
+
+        var rent = request.RentAmountAgreed ?? contract.RentAmountAgreed;
+        var deposit = request.DepositAmountPaid ?? contract.DepositAmountPaid;
+        var dueDay = request.PaymentDueDay ?? contract.PaymentDueDay;
+        var start = request.StartDate ?? contract.StartDate;
+        var end = request.EndDate ?? contract.EndDate;
+        var financialChanged = rent != contract.RentAmountAgreed || deposit != contract.DepositAmountPaid
+            || dueDay != contract.PaymentDueDay || start != contract.StartDate || end != contract.EndDate;
+
+        if (financialChanged)
+        {
+            var editableStatus = contract.Status is ContractStatus.DRAFT or ContractStatus.WAITING_PAYMENT_INVOICE;
+            var hasPayment = await db.Invoices.AnyAsync(i => i.ContractId == contract.Id && i.PaidAmount > 0, ct);
+            if (!editableStatus || hasPayment)
+                throw new BusinessException("Không thể sửa điều khoản tài chính của hợp đồng đã có thanh toán");
+            if (end is { } e && e < start)
+                throw new BusinessException("Ngày kết thúc phải lớn hơn hoặc bằng ngày bắt đầu");
+            if (start != contract.StartDate || end != contract.EndDate)
+                await EnsureNoOverlapAsync(contract.RoomId, start, end, contract.Id, ct);
+
+            if (rent != contract.RentAmountAgreed) changes.Add(("rentAmountAgreed", contract.RentAmountAgreed, rent));
+            if (deposit != contract.DepositAmountPaid) changes.Add(("depositAmountPaid", contract.DepositAmountPaid, deposit));
+            if (dueDay != contract.PaymentDueDay) changes.Add(("paymentDueDay", contract.PaymentDueDay, dueDay));
+            if (start != contract.StartDate) changes.Add(("startDate", contract.StartDate, start));
+            if (end != contract.EndDate) changes.Add(("endDate", contract.EndDate, end));
+            contract.RentAmountAgreed = rent;
+            contract.DepositAmountPaid = deposit;
+            contract.PaymentDueDay = dueDay;
+            contract.StartDate = start;
+            contract.EndDate = end;
+        }
+
+        if (changes.Count > 0)
+        {
+            var log = changeLogs.Write(contract, ChangeType.UPDATE, "Cập nhật hợp đồng", ChangeActor.USER);
+            foreach (var (field, oldValue, newValue) in changes)
+                db.ContractChangeDetails.Add(new ContractChangeDetail
+                {
+                    Id = Guid.NewGuid(),
+                    ChangeLogId = log.Id,
+                    ContractId = contract.Id,
+                    PropertyId = contract.PropertyId,
+                    Field = field,
+                    OldValue = System.Text.Json.JsonSerializer.Serialize(oldValue),
+                    NewValue = System.Text.Json.JsonSerializer.Serialize(newValue),
+                });
+            await db.SaveChangesAsync(ct);
+        }
+
+        await tx.CommitAsync(ct);
+        return await LoadDetailAsync(contract.Id, ct);
+    }
+
+    private static string? NullIfEmpty(string s) => string.IsNullOrWhiteSpace(s) ? null : s.Trim();
 
     private async Task<ContractDetailDto> LoadDetailAsync(Guid id, CancellationToken ct)
     {

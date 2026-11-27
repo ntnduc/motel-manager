@@ -227,7 +227,7 @@ Subagents read **only** the brief sections listed in **Spec** plus the files lis
 - **Acceptance:** only ACTIVE/EXPIRED; new contract starts the day after the old endDate (error if old endDate is null), copies tenants, services and terms, deposit 0, overlap rule applied (excluding the old contract); old contract → ENDED if no unpaid invoice, else stays EXPIRED; change logs EXTEND on both.
 - **Agent:** dotnet-implementer
 
-### P4-08 · Contract edit, list, detail, history
+### P4-08 · Contract edit, list, detail, history ✅
 - **Spec:** §6.7 first two bullets
 - **Files:** `App/Contracts/ContractService.cs` (Update, List, Get, GetByRoom, History), `Api/Controllers/ContractController.cs`
 - **Acceptance:** list filters roomId/status/propertyId, search on code/tenant/room, newest first; detail includes services, tenants, room, invoices; edit rules and message of §6.7; history returns logs with details.

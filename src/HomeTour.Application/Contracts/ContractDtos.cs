@@ -84,3 +84,27 @@ public record ContractDetailDto(
     string? ContractScanURL, bool IsPrepaidRoom, ContractStatus Status, string? Notes, bool CarryDebtToNextInvoice,
     IReadOnlyList<ContractClientDto> Clients, IReadOnlyList<ContractServiceDto> Services,
     IReadOnlyList<ContractInvoiceDto> Invoices, Guid? PreInvoiceId);
+
+/// <summary>PUT /api/contract body. Null fields are left unchanged; an empty string clears notes/scan URL.</summary>
+public class UpdateContractRequest
+{
+    public Guid Id { get; set; }
+    public string? Notes { get; set; }
+    public string? ContractScanURL { get; set; }
+    public decimal? RentAmountAgreed { get; set; }
+    public decimal? DepositAmountPaid { get; set; }
+    public int? PaymentDueDay { get; set; }
+    public DateOnly? StartDate { get; set; }
+    public DateOnly? EndDate { get; set; }
+}
+
+public record ContractListItemDto(
+    Guid Id, Guid PropertyId, string Code, Guid RoomId, string RoomName, ContractStatus Status,
+    DateOnly StartDate, DateOnly? EndDate, decimal RentAmountAgreed, decimal DepositAmountPaid,
+    string? PrimaryTenantName, DateTime CreatedAt);
+
+public record ContractChangeDetailDto(Guid Id, string Field, string? OldValue, string? NewValue);
+
+public record ContractChangeLogDto(
+    Guid Id, ChangeType ChangeType, string ChangeReason, string? Metadata, ChangeActor Actor, DateTime CreatedAt,
+    IReadOnlyList<ContractChangeDetailDto> Details);
