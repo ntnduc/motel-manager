@@ -166,7 +166,7 @@ Subagents read **only** the brief sections listed in **Spec** plus the files lis
 - **Acceptance:** create = property (ownerId me) + services + generated rooms in one transaction; update with `removeServiceIds`; get with services; list with `statusRooms` and full address `"{address} - {ward} - {district} - {province}"`; delete guard message from §5.1; combo; paymentDate validation messages.
 - **Agent:** dotnet-implementer
 
-### P3-05 · Room CRUD + services + combo-contractable
+### P3-05 · Room CRUD + services + combo-contractable ✅
 - **Spec:** §5.2, §3 Room, §3 Status groups
 - **Files:** `App/Rooms/*`, `Api/Controllers/RoomsController.cs`
 - **Acceptance:** list sorted by property name then room name, with `actions[]`, `pendingTaskCount`, `hasOverdueAlert`, `overdueAlertMessage` present (empty/false until P7-03); delete guard message from §5.2; `GET /{id}/services` uses the latest contract's services else the property's; `combo-contractable` excludes rooms with an open-ended slot-blocking contract, extra `{ propertyId, propertyName, rentAmount, status }`.

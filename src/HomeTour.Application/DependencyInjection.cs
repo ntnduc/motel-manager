@@ -1,6 +1,7 @@
 using FluentValidation;
 using HomeTour.Application.Auth;
 using HomeTour.Application.Properties;
+using HomeTour.Application.Rooms;
 using HomeTour.Application.Services;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -15,6 +16,7 @@ public static class DependencyInjection
         services.AddScoped<IServiceCatalogService, ServiceCatalogService>();
         services.AddScoped<IPropertyServiceManager, PropertyServiceManager>();
         services.AddScoped<IPropertyService, PropertyAppService>();
+        services.AddScoped<IRoomService, RoomAppService>();
         return services;
     }
 }

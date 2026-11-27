@@ -13,6 +13,7 @@ public interface IAppDbContext
     DbSet<Property> Properties { get; }
     DbSet<Room> Rooms { get; }
     DbSet<Contract> Contracts { get; }
+    DbSet<ContractService> ContractServices { get; }
     DbSet<Invoice> Invoices { get; }
     DbSet<Province> Provinces { get; }
     DbSet<District> Districts { get; }
