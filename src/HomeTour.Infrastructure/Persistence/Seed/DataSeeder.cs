@@ -1,5 +1,6 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using HomeTour.Application.Abstractions;
 using HomeTour.Domain.Entities;
 using HomeTour.Domain.Enums;
 using HomeTour.Domain.Rules;
@@ -18,12 +19,74 @@ public class DataSeeder
 
     private readonly AppDbContext _db;
 
-    public DataSeeder(AppDbContext db) => _db = db;
+    private readonly IPasswordHasher _hasher;
+
+    public DataSeeder(AppDbContext db, IPasswordHasher hasher)
+    {
+        _db = db;
+        _hasher = hasher;
+    }
 
     public async Task SeedAsync(CancellationToken ct = default)
     {
         await SeedServicesAndConfigsAsync(ct);
         await SeedLocationsAsync(ct);
+        await SeedDemoAsync(ct);
+    }
+
+    /// <summary>Demo user (demo / Demo@123) with one property; keyed on username, property created only when the user has none.</summary>
+    private async Task SeedDemoAsync(CancellationToken ct)
+    {
+        var user = await _db.Users.IgnoreQueryFilters().FirstOrDefaultAsync(u => u.Username == "demo", ct);
+        if (user is null)
+        {
+            user = new User
+            {
+                Username = "demo",
+                PasswordHash = _hasher.Hash("Demo@123"),
+                FullName = "Người dùng Demo",
+                Email = "demo@hometour.local",
+                Phone = PhoneNormalizer.Normalize("0901234567"),
+                IsActive = true,
+            };
+            _db.Users.Add(user);
+            await _db.SaveChangesAsync(ct);
+        }
+
+        // The ownership query filter would hide rows when no user is signed in during seeding.
+        if (await _db.Properties.IgnoreQueryFilters().AnyAsync(p => p.OwnerId == user.Id, ct)) return;
+
+        var property = new Property
+        {
+            OwnerId = user.Id,
+            Name = "Nhà trọ Hòa Bình",
+            Address = "123 Lê Lợi",
+            ProvinceCode = "79",
+            DistrictCode = "760",
+            WardCode = "26740",
+            DefaultRoomRent = 3_000_000m,
+            NumberFloor = 3,
+            TotalRoom = 10,
+            PaymentDate = 5,
+        };
+
+        var defaults = await _db.Services
+            .Where(s => s.OwnerId == null && s.IsActive && s.IsDefaultSelected)
+            .ToListAsync(ct);
+        foreach (var s in defaults)
+            property.PropertyServices.Add(new PropertyService
+            {
+                ServiceId = s.Id,
+                Name = s.Name,
+                Price = s.Price,
+                CalculationMethod = s.CalculationMethod,
+            });
+
+        foreach (var room in RoomGenerator.Generate(property.TotalRoom, property.NumberFloor, property.DefaultRoomRent, property.PaymentDate))
+            property.Rooms.Add(room);
+
+        _db.Properties.Add(property);
+        await _db.SaveChangesAsync(ct);
     }
 
     private async Task SeedServicesAndConfigsAsync(CancellationToken ct)

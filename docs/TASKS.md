@@ -172,7 +172,7 @@ Subagents read **only** the brief sections listed in **Spec** plus the files lis
 - **Acceptance:** list sorted by property name then room name, with `actions[]`, `pendingTaskCount`, `hasOverdueAlert`, `overdueAlertMessage` present (empty/false until P7-03); delete guard message from §5.2; `GET /{id}/services` uses the latest contract's services else the property's; `combo-contractable` excludes rooms with an open-ended slot-blocking contract, extra `{ propertyId, propertyName, rentAmount, status }`.
 - **Agent:** dotnet-implementer
 
-### P3-06 · Seed demo user + property
+### P3-06 · Seed demo user + property ✅
 - **Spec:** §12 phase 1 (demo user line), §5.1 Create
 - **Files:** `Infra/Persistence/Seed/DataSeeder.cs`
 - **Acceptance:** user `demo / Demo@123` exists with one property (default services, rooms from `RoomGenerator`); idempotent.
