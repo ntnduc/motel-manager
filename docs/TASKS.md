@@ -154,7 +154,7 @@ Subagents read **only** the brief sections listed in **Spec** plus the files lis
 - **Acceptance:** `GET /api/services` returns active system services + my custom ones; `globalKey` searches by slug, accent-insensitive; `GET /api/services/default-selected`.
 - **Agent:** crud-scaffolder
 
-### P3-03 · Property services createOrUpdate
+### P3-03 · Property services createOrUpdate ✅
 - **Spec:** §5.3 Property services, §3 PropertyService
 - **Files:** `App/Properties/PropertyServiceManager.cs`
 - **Acceptance:** the three item cases of §5.3 behave as written; `removeIds` deletes mappings; runs inside the caller's transaction (no own commit).
