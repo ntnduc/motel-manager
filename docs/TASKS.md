@@ -142,7 +142,7 @@ Subagents read **only** the brief sections listed in **Spec** plus the files lis
 
 ## Phase 3: Property / Room / Services
 
-### P3-01 · Room generator (pure)
+### P3-01 · Room generator (pure) ✅
 - **Spec:** §5.1 Create (room generation bullets)
 - **Files:** `Domain/Rules/RoomGenerator.cs`, `Tests/RoomGeneratorTests.cs`
 - **Acceptance:** 10 rooms / 3 floors → floors with 4,3,3 rooms named `Phòng 1..10` continuously, floor `"1".."3"`; no floors → `Phòng 1..N`, floor null; defaults (AVAILABLE, rent, deposit, due day `paymentDate ?? 5`).
