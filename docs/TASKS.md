@@ -267,7 +267,7 @@ Subagents read **only** the brief sections listed in **Spec** plus the files lis
 - **Acceptance:** `GET /api/invoice/draft-for-contract/{contractId}` returns rent line, one service line per enabled contract service with old reading, dueDate clamped and not before today, period today..+1 month.
 - **Agent:** dotnet-implementer
 
-### P5-03 · Create periodic invoice 🔍
+### P5-03 · Create periodic invoice 🔍 ✅
 - **Spec:** §7.2, §5.4 (write-back), §10 code generation
 - **Files:** `App/Invoices/InvoiceService.cs` (Create), `App/Invoices/InvoiceValidators.cs`, `App/Invoices/MeterReadingWriter.cs`
 - **Acceptance:** contract checks + messages; one non-cancelled invoice per contract per billing month; server recomputes every line and the total (client amounts ignored); carry-over debt rules (both branches) with `CARRY_OVER_DEBT` metadata and `preInvoiceId`; PENDING or DRAFT; meter readings written back when status is not DRAFT.

@@ -7,6 +7,10 @@ namespace HomeTour.Api.Controllers;
 [Route("api/invoice")]
 public class InvoiceController(IInvoiceService invoices) : ControllerBase
 {
+    [HttpPost]
+    public Task<InvoiceCreatedDto> Create([FromBody] CreateInvoiceRequest request, CancellationToken ct) =>
+        invoices.CreateAsync(request, ct);
+
     [HttpGet("draft-for-contract/{contractId:guid}")]
     public Task<InvoiceDraftDto> GetDraftForContract(Guid contractId, CancellationToken ct) =>
         invoices.GetDraftForContractAsync(contractId, ct);

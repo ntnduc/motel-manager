@@ -25,6 +25,7 @@ public static class DependencyInjection
         services.AddScoped<IContractService, ContractService>();
         services.AddScoped<IContractClientService, ContractClientService>();
         services.AddScoped<IContractServiceItemService, ContractServiceItemService>();
+        services.AddScoped<MeterReadingWriter>();
         services.AddScoped<IInvoiceService, InvoiceService>();
         return services;
     }

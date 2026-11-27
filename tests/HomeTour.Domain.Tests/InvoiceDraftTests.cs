@@ -32,7 +32,8 @@ public class InvoiceDraftTests
         var user = new FakeUser(_me);
         _db = new AppDbContext(
             new DbContextOptionsBuilder<AppDbContext>().UseInMemoryDatabase(Guid.NewGuid().ToString()).Options, user);
-        _sut = new InvoiceService(_db, new PropertyAccessGuard(_db, user), new FixedClock(new DateOnly(2026, 2, 10)));
+        _sut = new InvoiceService(_db, new PropertyAccessGuard(_db, user), new FixedClock(new DateOnly(2026, 2, 10)),
+            new InvoiceCreateTests.FakeCodes(), new MeterReadingWriter(_db));
     }
 
     private async Task<Contract> Seed(int dueDay)

@@ -14,6 +14,39 @@ public record InvoiceItemDto(
     decimal? HelperValue,
     decimal? OldHelperValue);
 
+/// <summary>
+/// Create periodic invoice input (spec 7.2). Item amounts for SERVICE_FEE lines are ignored and recomputed;
+/// client-sent carried-debt lines are dropped (the server adds them).
+/// </summary>
+public record CreateInvoiceRequest(
+    Guid ContractId,
+    Guid RoomId,
+    Guid PropertyId,
+    DateOnly BillingPeriodStart,
+    DateOnly BillingPeriodEnd,
+    DateOnly DueDate,
+    IReadOnlyList<InvoiceItemDto> InvoiceItems,
+    string? Notes = null,
+    bool IsPassPreInvoice = false,
+    bool SaveAsDraft = false);
+
+public record InvoiceCreatedDto(
+    Guid Id,
+    string Code,
+    Guid ContractId,
+    Guid RoomId,
+    Guid PropertyId,
+    InvoiceStatus Status,
+    DateOnly BillingPeriodStart,
+    DateOnly BillingPeriodEnd,
+    DateOnly DueDate,
+    decimal TotalAmount,
+    decimal PaidAmount,
+    decimal RemainingAmount,
+    Guid? PreInvoiceId,
+    string? Notes,
+    IReadOnlyList<InvoiceItemDto> InvoiceItems);
+
 /// <summary>Default values for the "create invoice" form (spec 7.2).</summary>
 public record InvoiceDraftDto(
     Guid ContractId,
