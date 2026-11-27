@@ -1,0 +1,12 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(dotnet build*)",
+      "Bash(dotnet test*)",
+      "Bash(dotnet ef*)",
+      "Bash(npm run *)",
+      "Bash(git add*)",
+      "Bash(git commit*)"
+    ]
+  }
+}

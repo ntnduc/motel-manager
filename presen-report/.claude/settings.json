@@ -1,0 +1,5 @@
+{
+  "enabledPlugins": {
+    "pptx-deck-plugin@anthropic-plugin-directory": true
+  }
+}
