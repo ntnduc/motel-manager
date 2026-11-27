@@ -135,7 +135,7 @@ Subagents read **only** the brief sections listed in **Spec** plus the files lis
 - **Acceptance:** refresh revokes the old token and links `replacedByTokenId`; reuse of a revoked token revokes the whole chain and returns 401; refresh token is set/read from an httpOnly, Secure, SameSite=Strict cookie (body fallback for Swagger); logout revokes; change-password checks `"Mật khẩu hiện tại không đúng"` and revokes other refresh tokens.
 - **Agent:** dotnet-implementer
 
-### G2 · Phase gate
+### G2 · Phase gate ✅
 - **Agent:** test-runner
 
 ---
