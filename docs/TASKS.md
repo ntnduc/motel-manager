@@ -261,7 +261,7 @@ Subagents read **only** the brief sections listed in **Spec** plus the files lis
 - **Acceptance:** each calculation method row of §5.4 incl. the meter error message; payment calc covers partial, full, carry-over with remaining > 0, carry-over with amount 0; status resolve covers PAID/PARTIALLY_PAID/OVERDUE/PENDING.
 - **Agent:** dotnet-implementer
 
-### P5-02 · Invoice draft defaults
+### P5-02 · Invoice draft defaults ✅
 - **Spec:** §7.2 "Default form values"
 - **Files:** `App/Invoices/InvoiceService.cs` (GetDraftForContract), `App/Invoices/InvoiceDtos.cs`, `Api/Controllers/InvoiceController.cs`
 - **Acceptance:** `GET /api/invoice/draft-for-contract/{contractId}` returns rent line, one service line per enabled contract service with old reading, dueDate clamped and not before today, period today..+1 month.
