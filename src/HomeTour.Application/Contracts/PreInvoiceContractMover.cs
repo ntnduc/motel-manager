@@ -13,8 +13,14 @@ namespace HomeTour.Application.Contracts;
 /// </summary>
 public class PreInvoiceContractMover(IAppDbContext db, IClock clock, IContractChangeLogWriter changeLogs)
 {
-    /// <summary>Returns false (no-op) when the contract is not waiting for its first payment.</summary>
-    public async Task<bool> MoveAsync(Contract lockedContract, CancellationToken ct = default)
+    /// <summary>
+    /// Returns false (no-op) when the contract is not waiting for its first payment.
+    /// Defaults write the STATUS_CHANGE log of spec 6.2; the cancel flow (6.3) overrides type, reason and metadata.
+    /// </summary>
+    public async Task<bool> MoveAsync(Contract lockedContract, CancellationToken ct = default,
+        ChangeType changeType = ChangeType.STATUS_CHANGE,
+        string reason = "Xác nhận thanh toán hóa đơn đầu tiên",
+        string? metadata = null)
     {
         if (lockedContract.Status != ContractStatus.WAITING_PAYMENT_INVOICE) return false;
 
@@ -30,8 +36,8 @@ public class PreInvoiceContractMover(IAppDbContext db, IClock clock, IContractCh
         }
 
         var oldStatus = ContractTransitions.Apply(lockedContract, room, outcome);
-        changeLogs.Write(lockedContract, ChangeType.STATUS_CHANGE, "Xác nhận thanh toán hóa đơn đầu tiên",
-            ChangeActor.USER, oldStatus: oldStatus, newStatus: lockedContract.Status);
+        changeLogs.Write(lockedContract, changeType, reason,
+            ChangeActor.USER, metadata: metadata, oldStatus: oldStatus, newStatus: lockedContract.Status);
         return true;
     }
 }

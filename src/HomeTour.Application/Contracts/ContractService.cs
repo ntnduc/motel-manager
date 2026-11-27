@@ -18,8 +18,41 @@ public class ContractService(
     ICodeGenerator codes,
     IContractChangeLogWriter changeLogs,
     IInvoicePaymentService payments,
-    PreInvoiceContractMover mover) : IContractService
+    PreInvoiceContractMover mover,
+    IInvoiceService invoices) : IContractService
 {
+    public async Task<ContractDetailDto> CancelPreInvoiceAsync(Guid id, CancelPreInvoiceRequest request, CancellationToken ct = default)
+    {
+        if (string.IsNullOrWhiteSpace(request.Reason))
+            throw new BusinessException("Vui lòng nhập lý do hủy hóa đơn");
+
+        await using var tx = await db.BeginTransactionAsync(ct);
+
+        // Lock order: contract, invoice, room.
+        var contract = await db.LockByIdAsync<Contract>(id, ct) ?? throw new NotFoundException("Hợp đồng không tồn tại");
+        await guard.EnsurePropertyAccessAsync(contract.PropertyId, ct);
+        if (contract.Status != ContractStatus.WAITING_PAYMENT_INVOICE)
+            throw new BusinessException("Hợp đồng không ở trạng thái chờ xác nhận thanh toán");
+
+        var draftId = await db.Invoices
+            .Where(i => i.ContractId == contract.Id && i.Status == InvoiceStatus.DRAFT)
+            .OrderBy(i => i.CreatedAt)
+            .Select(i => (Guid?)i.Id)
+            .FirstOrDefaultAsync(ct)
+            ?? throw new BusinessException("Không tìm thấy hóa đơn nháp để hủy");
+        var invoice = await db.LockByIdAsync<Invoice>(draftId, ct) ?? throw new NotFoundException("Hóa đơn không tồn tại");
+
+        var reason = request.Reason.Trim();
+        await invoices.CancelCoreAsync(invoice, reason, true, ct);
+
+        var metadata = System.Text.Json.JsonSerializer.Serialize(new { invoiceId = invoice.Id, invoiceCode = invoice.Code });
+        await mover.MoveAsync(contract, ct, ChangeType.INVOICE_CANCEL, reason, metadata);
+
+        await db.SaveChangesAsync(ct);
+        await tx.CommitAsync(ct);
+        return await LoadDetailAsync(contract.Id, ct);
+    }
+
     public async Task<ContractDetailDto> ConfirmPaymentAsync(Guid id, ConfirmContractPaymentRequest request, CancellationToken ct = default)
     {
         await using var tx = await db.BeginTransactionAsync(ct);

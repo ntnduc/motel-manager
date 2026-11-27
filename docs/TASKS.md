@@ -303,7 +303,7 @@ Subagents read **only** the brief sections listed in **Spec** plus the files lis
 - **Acceptance:** status check, target = oldest unpaid invoice, payment via `ApplyPayment`, return early if not PAID, move contract (ACTIVE conflict message), change log STATUS_CHANGE with the §6.2 reason; one transaction.
 - **Agent:** dotnet-implementer
 
-### P5-09 · Contract cancel-pre-invoice 🔍
+### P5-09 · Contract cancel-pre-invoice 🔍 ✅
 - **Spec:** §6.3
 - **Files:** `App/Contracts/ContractService.cs` (CancelPreInvoice), `Api/Controllers/ContractController.cs`
 - **Acceptance:** reason message; lock contract; oldest DRAFT invoice (message); cancel via internal P5-06 variant; contract moved as §6.2; change log INVOICE_CANCEL with reason + metadata; one transaction.

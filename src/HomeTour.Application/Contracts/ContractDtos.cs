@@ -65,6 +65,11 @@ public class ConfirmContractPaymentRequest
     public string? Notes { get; set; }
 }
 
+public class CancelPreInvoiceRequest
+{
+    public string Reason { get; set; } = string.Empty;
+}
+
 public class DeactivateContractRequest
 {
     public string Reason { get; set; } = string.Empty;

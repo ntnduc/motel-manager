@@ -22,7 +22,15 @@ public class ContractServiceInputValidator : AbstractValidator<ContractServiceIn
     }
 }
 
-public class DeactivateContractRequestValidator : AbstractValidator<DeactivateContractRequest>
+public class CancelPreInvoiceRequestValidator : AbstractValidator<CancelPreInvoiceRequest>
+{
+    public CancelPreInvoiceRequestValidator()
+    {
+        RuleFor(x => x.Reason).NotEmpty().WithMessage("Vui lòng nhập lý do hủy hóa đơn");
+    }
+}
+
+public class DeactivateContractRequestValidator: AbstractValidator<DeactivateContractRequest>
 {
     public DeactivateContractRequestValidator()
     {

@@ -38,7 +38,8 @@ public class ContractConfirmPaymentTests
         var logs = new ContractChangeLogWriter(_db);
         var mover = new PreInvoiceContractMover(_db, clock, logs);
         var payments = new InvoicePaymentService(_db, guard, clock, new MeterReadingWriter(_db), mover);
-        _sut = new Application.Contracts.ContractService(_db, guard, user, clock, null!, logs, payments, mover);
+        _sut = new Application.Contracts.ContractService(_db, guard, user, clock, null!, logs, payments, mover,
+            new InvoiceService(_db, guard, clock, null!, new MeterReadingWriter(_db)));
     }
 
     private record Seeded(Invoice Invoice, Contract Contract, Room Room);

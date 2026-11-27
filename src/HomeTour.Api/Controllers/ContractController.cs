@@ -39,6 +39,10 @@ public class ContractController(IContractService contracts) : ControllerBase
     public Task<ContractDetailDto> ConfirmPayment(Guid id, ConfirmContractPaymentRequest request, CancellationToken ct) =>
         contracts.ConfirmPaymentAsync(id, request, ct);
 
+    [HttpPost("{id:guid}/cancel-pre-invoice")]
+    public Task<ContractDetailDto> CancelPreInvoice(Guid id, CancelPreInvoiceRequest request, CancellationToken ct) =>
+        contracts.CancelPreInvoiceAsync(id, request, ct);
+
     [HttpPost("{id:guid}/deactivate")]
     public Task<ContractDetailDto> Deactivate(Guid id, DeactivateContractRequest request, CancellationToken ct) =>
         contracts.DeactivateAsync(id, request, ct);
