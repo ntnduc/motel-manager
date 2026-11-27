@@ -85,7 +85,7 @@ Subagents read **only** the brief sections listed in **Spec** plus the files lis
 - **Acceptance:** success and error bodies follow `{ code, success, message, data, errors }`; validation errors → 1001 with field errors; unhandled → 1500 without stack trace in production; 401/403 from the auth pipeline are also enveloped.
 - **Agent:** dotnet-implementer
 
-### P1-08 · Paging, filter, sort, combo base
+### P1-08 · Paging, filter, sort, combo base ✅
 - **Spec:** §2 Paging, Generic update, Combo
 - **Files:** `App/Common/Paging/PagedQuery.cs`, `App/Common/Paging/PagedResult.cs`, `App/Common/Paging/QueryableExtensions.cs` (whitelisted `filters[x]`, `sort[x]`), `Api/Binding/PagedQueryModelBinder.cs`, `App/Common/ComboItem.cs`
 - **Acceptance:** `?limit=10&offset=20&globalKey=a&filters[status]=ACTIVE&sort[createdAt]=DESC` binds; unknown filter/sort fields are ignored (no injection); returns `{ items, total, limit, offset }`; default limit 20, max 100.

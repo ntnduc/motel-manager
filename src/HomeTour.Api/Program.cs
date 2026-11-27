@@ -25,6 +25,7 @@ try
 
     builder.Services.AddControllers(o =>
         {
+            o.ModelBinderProviders.Insert(0, new HomeTour.Api.Binding.PagedQueryModelBinderProvider());
             o.Filters.Add<FluentValidationFilter>();
             o.Filters.Add<EnvelopeResultFilter>();
         })
