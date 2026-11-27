@@ -44,6 +44,20 @@ public class CreateContractRequest
     public List<ContractServiceInput> ContractServices { get; set; } = [];
 }
 
+public class ActivateContractRequest
+{
+    public string? Reason { get; set; }
+}
+
+public class DeactivateContractRequest
+{
+    public string Reason { get; set; } = string.Empty;
+    /// <summary>TERMINATED_EARLY (default) or ENDED.</summary>
+    public ContractStatus? Status { get; set; }
+    /// <summary>Optional; sets the contract's endDate.</summary>
+    public DateOnly? TerminationDate { get; set; }
+}
+
 public record ContractClientDto(
     Guid Id, Guid ClientId, string Name, string PhoneNumber, bool IsLandlordClient,
     DateOnly? MoveInDate, DateOnly? MoveOutDate, bool IsActiveInContract);

@@ -22,6 +22,17 @@ public class ContractServiceInputValidator : AbstractValidator<ContractServiceIn
     }
 }
 
+public class DeactivateContractRequestValidator : AbstractValidator<DeactivateContractRequest>
+{
+    public DeactivateContractRequestValidator()
+    {
+        RuleFor(x => x.Reason).NotEmpty().WithMessage("Lý do hủy hợp đồng không được để trống");
+        RuleFor(x => x.Status)
+            .Must(s => s is null or Domain.Enums.ContractStatus.TERMINATED_EARLY or Domain.Enums.ContractStatus.ENDED)
+            .WithMessage("Trạng thái hợp đồng không hợp lệ");
+    }
+}
+
 public class CreateContractRequestValidator : AbstractValidator<CreateContractRequest>
 {
     public CreateContractRequestValidator()

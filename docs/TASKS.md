@@ -215,7 +215,7 @@ Subagents read **only** the brief sections listed in **Spec** plus the files lis
 - **Acceptance:** steps 1–7 of §6.1 in one transaction with all messages; client reused by (ownerId, normalized phone); pre-invoice saved as DRAFT with an INVOICE code; response = detail + `preInvoiceId`.
 - **Agent:** dotnet-implementer
 
-### P4-06 · Activate + terminate 🔍
+### P4-06 · Activate + terminate 🔍 ✅
 - **Spec:** §6.4, §6.5, §3 Status groups
 - **Files:** `App/Contracts/ContractService.cs` (Activate, Deactivate), `App/Contracts/ContractTransitions.cs`, `Api/Controllers/ContractController.cs`
 - **Acceptance:** activate only from PENDING_START, room OCCUPIED, fails with the "đã có hợp đồng đang hoạt động" message; terminate validates reason/status, blocks with 409 and the exact `errors` payload of §6.5 (DRAFT included only when WAITING_PAYMENT_INVOICE); room release via `ResolveRoomAfterRelease`; optional terminationDate sets endDate; contract row locked; change log TERMINATE.

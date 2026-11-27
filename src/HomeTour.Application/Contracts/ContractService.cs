@@ -169,6 +169,82 @@ public class ContractService(
         return detail with { PreInvoiceId = preInvoiceId };
     }
 
+    public async Task<ContractDetailDto> ActivateAsync(Guid id, ActivateContractRequest request, CancellationToken ct = default)
+    {
+        await using var tx = await db.BeginTransactionAsync(ct);
+
+        var contract = await db.LockByIdAsync<Contract>(id, ct) ?? throw new NotFoundException("Hợp đồng không tồn tại");
+        await guard.EnsurePropertyAccessAsync(contract.PropertyId, ct);
+        if (contract.Status != ContractStatus.PENDING_START)
+            throw new BusinessException("Chỉ có thể kích hoạt hợp đồng đang chờ bắt đầu");
+
+        var room = await db.LockByIdAsync<Room>(contract.RoomId, ct) ?? throw new NotFoundException("Phòng không tồn tại");
+        var otherActive = await db.Contracts.AnyAsync(
+            c => c.RoomId == room.Id && c.Id != contract.Id && c.Status == ContractStatus.ACTIVE, ct);
+        if (otherActive)
+            throw new BusinessException("Không thể kích hoạt hợp đồng vì đã có hợp đồng đang hoạt động cho phòng này");
+
+        var oldStatus = ContractTransitions.Apply(contract, room, new ContractOutcome(ContractStatus.ACTIVE, RoomStatus.OCCUPIED));
+        changeLogs.Write(contract, ChangeType.STATUS_CHANGE,
+            string.IsNullOrWhiteSpace(request.Reason) ? "Kích hoạt hợp đồng" : request.Reason.Trim(),
+            ChangeActor.USER, oldStatus: oldStatus, newStatus: contract.Status);
+
+        await db.SaveChangesAsync(ct);
+        await tx.CommitAsync(ct);
+        return await LoadDetailAsync(contract.Id, ct);
+    }
+
+    public async Task<ContractDetailDto> DeactivateAsync(Guid id, DeactivateContractRequest request, CancellationToken ct = default)
+    {
+        var target = request.Status ?? ContractStatus.TERMINATED_EARLY;
+        if (target is not (ContractStatus.TERMINATED_EARLY or ContractStatus.ENDED))
+            throw new BusinessException("Trạng thái hợp đồng không hợp lệ");
+        if (string.IsNullOrWhiteSpace(request.Reason))
+            throw new BusinessException("Lý do hủy hợp đồng không được để trống");
+        var today = clock.Today;
+
+        await using var tx = await db.BeginTransactionAsync(ct);
+
+        var contract = await db.LockByIdAsync<Contract>(id, ct) ?? throw new NotFoundException("Hợp đồng không tồn tại");
+        await guard.EnsurePropertyAccessAsync(contract.PropertyId, ct);
+        if (!StatusGroups.DEACTIVATABLE_CONTRACT_STATUSES.Contains(contract.Status))
+            throw new NotFoundException("Hợp đồng không tồn tại");
+
+        // Unpaid invoices block termination; DRAFT counts only while waiting for the pre-invoice payment.
+        var blocking = StatusGroups.DEBT_INVOICE_STATUSES.ToList();
+        if (contract.Status == ContractStatus.WAITING_PAYMENT_INVOICE) blocking.Add(InvoiceStatus.DRAFT);
+        var unpaid = await db.Invoices.AsNoTracking()
+            .Where(i => i.ContractId == contract.Id && blocking.Contains(i.Status))
+            .OrderBy(i => i.DueDate)
+            .Select(i => new { i.Id, i.Code, i.Status, i.DueDate, i.TotalAmount })
+            .ToListAsync(ct);
+        if (unpaid.Count > 0)
+            throw new ConflictException(
+                "Hợp đồng còn hóa đơn chưa thanh toán, vui lòng xử lý trước khi kết thúc",
+                new
+                {
+                    code = "CONTRACT_HAS_UNPAID_INVOICES",
+                    contractId = contract.Id,
+                    invoices = unpaid.Select(i => new { id = i.Id, code = i.Code, status = i.Status, dueDate = i.DueDate, totalAmount = i.TotalAmount }).ToList(),
+                });
+
+        // Release the room via the shared rule.
+        var room = await db.LockByIdAsync<Room>(contract.RoomId, ct) ?? throw new NotFoundException("Phòng không tồn tại");
+        var hasOtherActive = await db.Contracts.AnyAsync(
+            c => c.RoomId == room.Id && c.Id != contract.Id && c.Status == ContractStatus.ACTIVE, ct);
+        var roomStatus = ContractRules.ResolveRoomAfterRelease(contract.StartDate, today, hasOtherActive, room.Status);
+
+        var oldStatus = ContractTransitions.Apply(contract, room, new ContractOutcome(target, roomStatus));
+        if (request.TerminationDate is { } termination) contract.EndDate = termination;
+
+        changeLogs.Write(contract, ChangeType.TERMINATE, request.Reason.Trim(), ChangeActor.USER,
+            oldStatus: oldStatus, newStatus: contract.Status);
+
+        await db.SaveChangesAsync(ct);
+        await tx.CommitAsync(ct);
+        return await LoadDetailAsync(contract.Id, ct);
+    }
+
     private async Task<ContractDetailDto> LoadDetailAsync(Guid id, CancellationToken ct)
     {
         var c = await db.Contracts.AsNoTracking()
