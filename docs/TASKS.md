@@ -309,10 +309,10 @@ Subagents read **only** the brief sections listed in **Spec** plus the files lis
 - **Acceptance:** reason message; lock contract; oldest DRAFT invoice (message); cancel via internal P5-06 variant; contract moved as §6.2; change log INVOICE_CANCEL with reason + metadata; one transaction.
 - **Agent:** dotnet-implementer
 
-### R5 · Orchestrator review of §7 diffs
+### R5 · Orchestrator review of §7 diffs ✅
 - **Agent:** orchestrator
 
-### G5 · Phase gate
+### G5 · Phase gate ✅
 - **Agent:** test-runner
 
 ---
