@@ -16,8 +16,8 @@ const schema = z
     username: z
       .string()
       .min(1, 'Vui lòng nhập tên đăng nhập')
-      .min(4, 'Tên đăng nhập từ 4 đến 50 ký tự')
-      .max(50, 'Tên đăng nhập từ 4 đến 50 ký tự')
+      .min(4, 'Tên đăng nhập không hợp lệ')
+      .max(50, 'Tên đăng nhập không hợp lệ')
       .regex(/^[a-zA-Z0-9._-]+$/, 'Tên đăng nhập không hợp lệ'),
     password: z
       .string()

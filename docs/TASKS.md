@@ -440,109 +440,109 @@ Subagents read **only** the brief sections listed in **Spec** plus the files lis
 
 ## Phase 9: Web frontend
 
-### W-01 · Web scaffold
+### W-01 · Web scaffold ✅
 - **Spec:** §1 Frontend
 - **Files:** `web/package.json`, `web/vite.config.ts` (proxy `/api`), `web/tsconfig*.json`, `web/tailwind.config.ts`, `web/components.json` (shadcn), `web/src/main.tsx`, `web/src/App.tsx`, `web/eslint.config.js`
 - **Acceptance:** `npm run build` and `npm run lint` pass; React Router, TanStack Query, RHF + Zod, shadcn base components installed.
 - **Agent:** dotnet-implementer
 
-### W-02 · API client, auth store, formatters, shared types
+### W-02 · API client, auth store, formatters, shared types ✅
 - **Spec:** §2 envelope/paging/combo, §4 Tokens (web), §1 Frontend formats, §3 Enums
 - **Files:** `web/src/lib/api.ts`, `web/src/lib/auth.ts`, `web/src/lib/format.ts` (`1.234.567 đ`, `dd/MM/yyyy`), `web/src/types/*.ts`, `web/src/lib/labels.ts` (Vietnamese status labels + badge colors)
 - **Acceptance:** envelope unwrapped, errors raised with `message`/`errors`; access token in memory; one refresh on 401 then retry, concurrent 401s share one refresh; types mirror backend DTO names.
 - **Agent:** dotnet-implementer
 
-### W-03 · App shell + property selector
+### W-03 · App shell + property selector ✅
 - **Spec:** §1 Frontend layout
 - **Files:** `web/src/layouts/AppLayout.tsx`, `web/src/components/Sidebar.tsx`, `web/src/components/PropertySelector.tsx`, `web/src/context/PropertyContext.tsx`, `web/src/routes.tsx`
 - **Acceptance:** sidebar items exactly as §1; selector uses `/api/property/combo`, choice persisted per viewer and passed as `propertyId` to lists; layout usable from 1024 px down to mobile.
 - **Agent:** dotnet-implementer
 
-### W-04 · Login / Register
+### W-04 · Login / Register ✅
 - **Spec:** §4 register/login
 - **Files:** `web/src/pages/auth/LoginPage.tsx`, `web/src/pages/auth/RegisterPage.tsx`, `web/src/components/RequireAuth.tsx`
 - **Acceptance:** Zod rules mirror §4; server errors shown under fields/toast; redirects after login; protected routes redirect to login.
 - **Agent:** dotnet-implementer
 
-### W-05 · Dashboard
+### W-05 · Dashboard ✅
 - **Spec:** §8.2, §8.4 manual trigger, §12 phase 9 Dashboard
 - **Files:** `web/src/pages/dashboard/*`, `web/src/components/RoomActionButtons.tsx`
 - **Acceptance:** KPIs, room feed with action buttons (deep links/dialogs), alerts, last job run + "Đồng bộ trạng thái" button; the three homepage calls run in parallel.
 - **Agent:** dotnet-implementer
 
-### W-06 · Properties list + detail
+### W-06 · Properties list + detail ✅
 - **Spec:** §5.1 list/get/delete
 - **Files:** `web/src/pages/properties/PropertyListPage.tsx`, `web/src/pages/properties/PropertyDetailPage.tsx`
 - **Acceptance:** list with statusRooms badge and full address; detail with services and rooms; delete with confirmation and error message display.
 - **Agent:** crud-scaffolder
 
-### W-07 · Property create/edit wizard
+### W-07 · Property create/edit wizard ✅
 - **Spec:** §5.1 create/update, §5.3 property services, §10 Location
 - **Files:** `web/src/pages/properties/PropertyFormPage.tsx`, `web/src/components/ServicePicker.tsx`, `web/src/components/LocationSelect.tsx`
 - **Acceptance:** steps info → address (cascading combos) → services (default-selected, custom new) → rooms preview (same distribution as P3-01); edit sends `removeServiceIds`.
 - **Agent:** dotnet-implementer
 
-### W-08 · Rooms grid + forms
+### W-08 · Rooms grid + forms ✅
 - **Spec:** §5.2, §8.1
 - **Files:** `web/src/pages/rooms/RoomGridPage.tsx`, `web/src/pages/rooms/RoomFormDialog.tsx`
 - **Acceptance:** grid grouped by property/floor with status badges, overdue alert marker, action menu from `actions[]`; create/edit/delete room.
 - **Agent:** dotnet-implementer
 
-### W-09 · Contracts list + detail
+### W-09 · Contracts list + detail ✅
 - **Spec:** §6.7, §6.8
 - **Files:** `web/src/pages/contracts/ContractListPage.tsx`, `web/src/pages/contracts/ContractDetailPage.tsx`
 - **Acceptance:** status filter + search; detail tabs: tenants (add/move-out/move-in), services (toggle/price), invoices, history; action buttons shown by status.
 - **Agent:** dotnet-implementer
 
-### W-10 · Contract create wizard
+### W-10 · Contract create wizard ✅
 - **Spec:** §6.1, §5.2 services + combo-contractable
 - **Files:** `web/src/pages/contracts/ContractCreatePage.tsx`, `web/src/pages/contracts/steps/*.tsx`
 - **Acceptance:** steps room → tenants (one primary) → services (prefilled from `/rooms/{id}/services`) → terms → review; overlap/other server errors shown; redirect to detail, offering confirm-payment when `preInvoiceId` is set.
 - **Agent:** dotnet-implementer
 
-### W-11 · Contract dialogs
+### W-11 · Contract dialogs ✅
 - **Spec:** §6.2, §6.3, §6.4, §6.5, §6.6
 - **Files:** `web/src/pages/contracts/dialogs/*.tsx`
 - **Acceptance:** confirm payment (amount, method, carry-over), cancel pre-invoice (reason), activate, terminate (on 409 lists blocking invoices with links), renew.
 - **Agent:** dotnet-implementer
 
-### W-12 · Invoices list
+### W-12 · Invoices list ✅
 - **Spec:** §7.3 list, §7.6 UI rules
 - **Files:** `web/src/pages/invoices/InvoiceListPage.tsx`
 - **Acceptance:** filters (status multi, date range, overdue), search, overdue badge with days late.
 - **Agent:** crud-scaffolder
 
-### W-13 · Invoice create form with live preview
+### W-13 · Invoice create form with live preview ✅
 - **Spec:** §7.2, §5.4
 - **Files:** `web/src/pages/invoices/InvoiceCreatePage.tsx`, `web/src/lib/serviceCalc.ts`
 - **Acceptance:** loads draft-for-contract defaults; per-method inputs (people, quantity, new meter reading with old shown); live preview total (preview only, server total wins); save as draft or publish.
 - **Agent:** dotnet-implementer
 
-### W-14 · Invoice detail + dialogs
+### W-14 · Invoice detail + dialogs ✅
 - **Spec:** §7.3 confirm/items, §7.4, §7.5, §7.6
 - **Files:** `web/src/pages/invoices/InvoiceDetailPage.tsx`, `web/src/pages/invoices/dialogs/*.tsx`
 - **Acceptance:** items, payments, carried debt line; confirm draft; edit items (DRAFT); pay dialog with "Ghi nợ vào tháng sau" (= isCarryOver, allows 0); cancel dialog with reason; buttons follow §7.6 UI rules.
 - **Agent:** dotnet-implementer
 
-### W-15 · Tenants page
+### W-15 · Tenants page ✅
 - **Spec:** §10 Clients
 - **Files:** `web/src/pages/clients/*`
 - **Acceptance:** list/search, create/edit, delete with blocked-message display.
 - **Agent:** crud-scaffolder
 
-### W-16 · Reports page
+### W-16 · Reports page ✅
 - **Spec:** §8.3
 - **Files:** `web/src/pages/reports/*`
 - **Acceptance:** 12-month revenue chart + table, occupancy per property, debt list with aging buckets; property filter.
 - **Agent:** dotnet-implementer
 
-### W-17 · Profile page
+### W-17 · Profile page ✅
 - **Spec:** §10 Profile, §4 change-password
 - **Files:** `web/src/pages/profile/*`
 - **Acceptance:** edit info, avatar upload/remove, change password form.
 - **Agent:** crud-scaffolder
 
-### G9 · Phase gate
+### G9 · Phase gate ✅
 - **Acceptance:** `npm run build` and `npm run lint` pass.
 - **Agent:** test-runner
 
