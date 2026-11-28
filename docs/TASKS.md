@@ -550,11 +550,11 @@ Subagents read **only** the brief sections listed in **Spec** plus the files lis
 
 ## Phase 10: Done-when checks (§12)
 
-### Z-01 · Full build + tests
+### Z-01 · Full build + tests ✅
 - **Acceptance:** `dotnet build`, `dotnet test` (overlap, creation outcome, room release, proration, service calculation, payment calc, invoice status resolve, room actions, job helpers), `npm run build` all green.
 - **Agent:** test-runner
 
-### Z-02 · Vietnamese message audit
+### Z-02 · Vietnamese message audit ✅
 - **Spec:** §0 header, §4–§8 messages
 - **Acceptance:** grep the API and web for English user-facing strings; every message quoted in the brief appears verbatim in the code.
 - **Agent:** test-runner

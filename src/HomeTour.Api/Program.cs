@@ -37,14 +37,13 @@ try
         .ConfigureApiBehaviorOptions(o => o.InvalidModelStateResponseFactory = ctx =>
         {
             // Model binding errors use the envelope (1001) instead of the default ProblemDetails 400.
+            // Framework messages are English, so every field gets the Vietnamese generic message.
             var errors = ctx.ModelState
                 .Where(e => e.Value is { Errors.Count: > 0 })
                 .ToDictionary(
                     e => string.Join('.', e.Key.TrimStart('$', '.').Split('.')
                         .Select(System.Text.Json.JsonNamingPolicy.CamelCase.ConvertName)),
-                    e => e.Value!.Errors
-                        .Select(x => string.IsNullOrEmpty(x.ErrorMessage) ? "Dữ liệu không hợp lệ" : x.ErrorMessage)
-                        .ToArray());
+                    _ => new[] { "Dữ liệu không hợp lệ" });
             return new ObjectResult(ApiResponse.Fail(ErrorCodes.ValidationError, "Dữ liệu không hợp lệ", errors))
             {
                 StatusCode = StatusCodes.Status400BadRequest,
