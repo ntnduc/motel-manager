@@ -94,6 +94,8 @@ public class AppDbContext : DbContext, IAppDbContext
         modelBuilder.Entity<Property>().HasQueryFilter(e => e.OwnerId == CurrentUserId);
         modelBuilder.Entity<Client>().HasQueryFilter(e => e.OwnerId == CurrentUserId);
         modelBuilder.Entity<FileCollection>().HasQueryFilter(e => !e.IsDeleted && e.OwnerId == CurrentUserId);
+        // Public files are read anonymously through IgnoreQueryFilters() in FileService.
+        modelBuilder.Entity<FileEntry>().HasQueryFilter(e => !e.IsDeleted && e.OwnerId == CurrentUserId);
 
         modelBuilder.Entity<Room>().HasQueryFilter(e => Set<Property>().Any(p => p.Id == e.PropertyId && p.OwnerId == CurrentUserId));
         modelBuilder.Entity<Contract>().HasQueryFilter(e => Set<Property>().Any(p => p.Id == e.PropertyId && p.OwnerId == CurrentUserId));

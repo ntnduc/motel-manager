@@ -2,6 +2,7 @@ using HomeTour.Application.Abstractions;
 using HomeTour.Application.Common;
 using HomeTour.Application.Common.Exceptions;
 using HomeTour.Application.Common.Paging;
+using HomeTour.Application.Files;
 using HomeTour.Domain.Constants;
 using HomeTour.Domain.Entities;
 using HomeTour.Domain.Enums;
@@ -47,7 +48,9 @@ public class RoomAppService(IAppDbContext db, IPropertyAccessGuard guard, IRoomS
             }, ct);
 
         var actions = await EvaluateAsync(page.Items.Select(r => r.Id).ToList(), ct);
-        var dtos = page.Items.Select(r => ToDto(r, r.Property.Name, actions.GetValueOrDefault(r.Id))).ToList();
+        var images = await ImageUrlsAsync(page.Items, ct);
+        var dtos = page.Items.Select(r => ToDto(r, r.Property.Name, actions.GetValueOrDefault(r.Id),
+            r.ImageCollectionId is { } cid ? images.GetValueOrDefault(cid) : null)).ToList();
         return new PagedResult<RoomDto>(dtos, page.Total, page.Limit, page.Offset);
     }
 
@@ -56,7 +59,9 @@ public class RoomAppService(IAppDbContext db, IPropertyAccessGuard guard, IRoomS
         var room = await db.Rooms.AsNoTracking().Include(r => r.Property).FirstOrDefaultAsync(x => x.Id == id, ct)
             ?? throw new NotFoundException();
         var actions = await EvaluateAsync([room.Id], ct);
-        return ToDto(room, room.Property.Name, actions.GetValueOrDefault(room.Id));
+        var images = await ImageUrlsAsync([room], ct);
+        return ToDto(room, room.Property.Name, actions.GetValueOrDefault(room.Id),
+            room.ImageCollectionId is { } cid ? images.GetValueOrDefault(cid) : null);
     }
 
     public async Task<RoomDto> CreateAsync(RoomRequest request, CancellationToken ct = default)
@@ -160,7 +165,26 @@ public class RoomAppService(IAppDbContext db, IPropertyAccessGuard guard, IRoomS
         r.DefaultPaymentDueDay = req.DefaultPaymentDueDay ?? RoomGenerator.DefaultPaymentDueDay;
         r.Description = req.Description;
         r.IsPrepaidRoom = req.IsPrepaidRoom;
-        r.ImageCollectionId = req.ImageCollectionId;
+        // Null keeps the current collection: it is normally attached by a room image upload (FileService).
+        if (req.ImageCollectionId is not null) r.ImageCollectionId = req.ImageCollectionId;
+    }
+
+    // Collection id -> ordered image urls (soft-deleted files and collections are hidden by the query filters).
+    private async Task<IReadOnlyDictionary<Guid, IReadOnlyList<string>>> ImageUrlsAsync(
+        IEnumerable<Room> rooms, CancellationToken ct)
+    {
+        var collectionIds = rooms.Where(r => r.ImageCollectionId != null)
+            .Select(r => r.ImageCollectionId!.Value).Distinct().ToList();
+        if (collectionIds.Count == 0) return new Dictionary<Guid, IReadOnlyList<string>>();
+
+        var files = await db.FileEntries.AsNoTracking()
+            .Where(f => f.CollectionId != null && collectionIds.Contains(f.CollectionId.Value)
+                && db.FileCollections.Any(c => c.Id == f.CollectionId))
+            .OrderBy(f => f.Order)
+            .Select(f => new { CollectionId = f.CollectionId!.Value, f.Id })
+            .ToListAsync(ct);
+        return files.GroupBy(f => f.CollectionId).ToDictionary(
+            g => g.Key, g => (IReadOnlyList<string>)g.Select(f => FileService.UrlFor(f.Id)).ToList());
     }
 
     private async Task<IReadOnlyDictionary<Guid, RoomActionResult>> EvaluateAsync(
@@ -171,9 +195,10 @@ public class RoomAppService(IAppDbContext db, IPropertyAccessGuard guard, IRoomS
         return map.ToDictionary(x => x.Key, x => RoomActionEngine.Evaluate(x.Value, today));
     }
 
-    private static RoomDto ToDto(Room r, string propertyName, RoomActionResult? actions = null) => new(
+    private static RoomDto ToDto(Room r, string propertyName, RoomActionResult? actions = null,
+        IReadOnlyList<string>? imageUrls = null) => new(
         r.Id, r.PropertyId, propertyName, r.Name, r.Area, r.RentAmount, r.MaxOccupancy, r.Status, r.Floor,
         r.DefaultDepositAmount, r.DefaultPaymentDueDay, r.Description, r.IsPrepaidRoom, r.ImageCollectionId,
         actions?.Actions ?? [], actions?.PendingTaskCount ?? 0, actions?.HasOverdueAlert ?? false,
-        actions?.OverdueAlertMessage);
+        actions?.OverdueAlertMessage, imageUrls ?? []);
 }

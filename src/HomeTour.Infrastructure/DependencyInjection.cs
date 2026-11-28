@@ -1,6 +1,7 @@
 using HomeTour.Application.Abstractions;
 using HomeTour.Application.Rooms;
 using HomeTour.Infrastructure.Codes;
+using HomeTour.Infrastructure.Files;
 using HomeTour.Infrastructure.Jobs;
 using HomeTour.Infrastructure.Persistence;
 using HomeTour.Infrastructure.Persistence.Interceptors;
@@ -27,6 +28,8 @@ public static class DependencyInjection
         services.AddScoped<ICodeGenerator, CodeGenerator>();
         services.AddScoped<DataSeeder>();
         services.AddScoped<IRoomSignalQuery, RoomSignalQuery>();
+        services.Configure<FileStorageOptions>(configuration.GetSection(FileStorageOptions.SectionName));
+        services.AddSingleton<IFileStorage, LocalFileStorage>();
         services.AddScoped<IAppDbContext>(sp => sp.GetRequiredService<AppDbContext>());
         services.AddDbContext<AppDbContext>((sp, options) => options
             .UseNpgsql(configuration.GetConnectionString("Default"))

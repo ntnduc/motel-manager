@@ -402,37 +402,37 @@ Subagents read **only** the brief sections listed in **Spec** plus the files lis
 
 ## Phase 8: Files, profile, location, clients
 
-### P8-01 · File storage + files API
+### P8-01 · File storage + files API ✅
 - **Spec:** §10 Files, §3 FileCollection/FileEntry, §9 public files
 - **Files:** `App/Abstractions/IFileStorage.cs`, `Infra/Files/LocalFileStorage.cs`, `App/Files/*`, `Api/Controllers/FilesController.cs`
 - **Acceptance:** single/multiple upload (≤10 files), category size + mime + extension limits; UUID names; public file anonymous by id; download; soft delete; ownership on collections.
 - **Agent:** dotnet-implementer
 
-### P8-02 · Room images
+### P8-02 · Room images ✅
 - **Spec:** §5.2 Room images
 - **Files:** `App/Rooms/RoomService.cs`, `App/Files/FileService.cs`
 - **Acceptance:** uploading with category `room` and the room id creates/attaches `imageCollectionId`; room detail returns image urls.
 - **Agent:** crud-scaffolder
 
-### P8-03 · Profile
+### P8-03 · Profile ✅
 - **Spec:** §10 Profile, §4 change-password
 - **Files:** `App/Profile/*`, `Api/Controllers/ProfileController.cs`
 - **Acceptance:** get/update (email lowercase, unique 409 message; phone unique); avatar upload replaces and quietly deletes the old file; remove avatar; change password reuses P2-03.
 - **Agent:** crud-scaffolder
 
-### P8-04 · Location API
+### P8-04 · Location API ✅
 - **Spec:** §10 Location, §9
 - **Files:** `App/Locations/*`, `Api/Controllers/LocationController.cs`
 - **Acceptance:** anonymous `provinces`, `districts/{provinceCode}`, `wards/{districtCode}` combos.
 - **Agent:** crud-scaffolder
 
-### P8-05 · Clients CRUD
+### P8-05 · Clients CRUD ✅
 - **Spec:** §10 Clients, §2 phone normalization, §3 Client
 - **Files:** `App/Clients/*`, `Api/Controllers/ClientController.cs`
 - **Acceptance:** owner-scoped CRUD with paging/search; phone normalized + unique per owner; delete blocked while in an ACTIVE/PENDING_START/WAITING_PAYMENT_INVOICE contract.
 - **Agent:** crud-scaffolder
 
-### G8 · Phase gate (backend complete)
+### G8 · Phase gate (backend complete) ✅
 - **Acceptance:** all §12 unit tests listed under "Done when" exist and are green.
 - **Agent:** test-runner
 

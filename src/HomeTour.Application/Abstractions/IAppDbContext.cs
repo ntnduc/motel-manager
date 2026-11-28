@@ -21,6 +21,8 @@ public interface IAppDbContext
     DbSet<Invoice> Invoices { get; }
     DbSet<InvoiceItem> InvoiceItems { get; }
     DbSet<Payment> Payments { get; }
+    DbSet<FileCollection> FileCollections { get; }
+    DbSet<FileEntry> FileEntries { get; }
     DbSet<Province> Provinces { get; }
     DbSet<District> Districts { get; }
     DbSet<Ward> Wards { get; }

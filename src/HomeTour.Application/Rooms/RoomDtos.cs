@@ -43,7 +43,9 @@ public record RoomDto(
     IReadOnlyList<RoomAction> Actions,
     int PendingTaskCount,
     bool HasOverdueAlert,
-    string? OverdueAlertMessage);
+    string? OverdueAlertMessage,
+    // Urls of the room images (category room), in upload order.
+    IReadOnlyList<string> ImageUrls);
 
 /// <summary>Service line for a new contract: from the latest contract (Id = contract service id) or the property.</summary>
 public record RoomServiceDto(

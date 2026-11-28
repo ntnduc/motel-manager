@@ -1,12 +1,16 @@
 using FluentValidation;
 using HomeTour.Application.Auth;
+using HomeTour.Application.Clients;
 using HomeTour.Application.ContractClients;
 using HomeTour.Application.Contracts;
 using HomeTour.Application.ContractServices;
+using HomeTour.Application.Files;
 using HomeTour.Application.Homepage;
 using HomeTour.Application.Invoices;
 using HomeTour.Application.Jobs;
+using HomeTour.Application.Locations;
 using HomeTour.Application.Payments;
+using HomeTour.Application.Profile;
 using HomeTour.Application.Properties;
 using HomeTour.Application.Reports;
 using HomeTour.Application.Rooms;
@@ -37,6 +41,10 @@ public static class DependencyInjection
         services.AddScoped<IStatusSyncService, StatusSyncService>();
         services.AddScoped<IHomepageService, HomepageService>();
         services.AddScoped<IReportService, ReportService>();
+        services.AddScoped<IFileService, FileService>();
+        services.AddScoped<IProfileService, ProfileService>();
+        services.AddScoped<ILocationService, LocationService>();
+        services.AddScoped<IClientService, ClientService>();
         return services;
     }
 }
