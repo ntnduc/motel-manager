@@ -10,7 +10,8 @@ using Microsoft.EntityFrameworkCore;
 
 namespace HomeTour.Application.Rooms;
 
-public class RoomAppService(IAppDbContext db, IPropertyAccessGuard guard) : IRoomService
+public class RoomAppService(IAppDbContext db, IPropertyAccessGuard guard, IRoomSignalQuery signals, IClock clock)
+    : IRoomService
 {
     private static readonly FilterMap<Room> Filters = new()
     {
@@ -45,7 +46,8 @@ public class RoomAppService(IAppDbContext db, IPropertyAccessGuard guard) : IRoo
                 return q.Where(x => x.Name.ToLower().Contains(k) || x.Property.Name.ToLower().Contains(k));
             }, ct);
 
-        var dtos = page.Items.Select(r => ToDto(r, r.Property.Name)).ToList();
+        var actions = await EvaluateAsync(page.Items.Select(r => r.Id).ToList(), ct);
+        var dtos = page.Items.Select(r => ToDto(r, r.Property.Name, actions.GetValueOrDefault(r.Id))).ToList();
         return new PagedResult<RoomDto>(dtos, page.Total, page.Limit, page.Offset);
     }
 
@@ -53,7 +55,8 @@ public class RoomAppService(IAppDbContext db, IPropertyAccessGuard guard) : IRoo
     {
         var room = await db.Rooms.AsNoTracking().Include(r => r.Property).FirstOrDefaultAsync(x => x.Id == id, ct)
             ?? throw new NotFoundException();
-        return ToDto(room, room.Property.Name);
+        var actions = await EvaluateAsync([room.Id], ct);
+        return ToDto(room, room.Property.Name, actions.GetValueOrDefault(room.Id));
     }
 
     public async Task<RoomDto> CreateAsync(RoomRequest request, CancellationToken ct = default)
@@ -160,9 +163,17 @@ public class RoomAppService(IAppDbContext db, IPropertyAccessGuard guard) : IRoo
         r.ImageCollectionId = req.ImageCollectionId;
     }
 
-    // Action fields are placeholders until the action engine is wired (P7-03).
-    private static RoomDto ToDto(Room r, string propertyName) => new(
+    private async Task<IReadOnlyDictionary<Guid, RoomActionResult>> EvaluateAsync(
+        IReadOnlyCollection<Guid> roomIds, CancellationToken ct)
+    {
+        var today = clock.Today;
+        var map = await signals.GetAsync(roomIds, today, ct);
+        return map.ToDictionary(x => x.Key, x => RoomActionEngine.Evaluate(x.Value, today));
+    }
+
+    private static RoomDto ToDto(Room r, string propertyName, RoomActionResult? actions = null) => new(
         r.Id, r.PropertyId, propertyName, r.Name, r.Area, r.RentAmount, r.MaxOccupancy, r.Status, r.Floor,
         r.DefaultDepositAmount, r.DefaultPaymentDueDay, r.Description, r.IsPrepaidRoom, r.ImageCollectionId,
-        [], 0, false, null);
+        actions?.Actions ?? [], actions?.PendingTaskCount ?? 0, actions?.HasOverdueAlert ?? false,
+        actions?.OverdueAlertMessage);
 }

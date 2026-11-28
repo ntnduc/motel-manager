@@ -3,10 +3,12 @@ using HomeTour.Application.Auth;
 using HomeTour.Application.ContractClients;
 using HomeTour.Application.Contracts;
 using HomeTour.Application.ContractServices;
+using HomeTour.Application.Homepage;
 using HomeTour.Application.Invoices;
 using HomeTour.Application.Jobs;
 using HomeTour.Application.Payments;
 using HomeTour.Application.Properties;
+using HomeTour.Application.Reports;
 using HomeTour.Application.Rooms;
 using HomeTour.Application.Services;
 using Microsoft.Extensions.DependencyInjection;
@@ -33,6 +35,8 @@ public static class DependencyInjection
         services.AddScoped<IInvoicePaymentService, InvoicePaymentService>();
         services.AddScoped<IPaymentService, PaymentService>();
         services.AddScoped<IStatusSyncService, StatusSyncService>();
+        services.AddScoped<IHomepageService, HomepageService>();
+        services.AddScoped<IReportService, ReportService>();
         return services;
     }
 }

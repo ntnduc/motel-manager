@@ -353,49 +353,49 @@ Subagents read **only** the brief sections listed in **Spec** plus the files lis
 
 ## Phase 7: Room actions, homepage, reports
 
-### P7-01 · Room signal query
+### P7-01 · Room signal query ✅
 - **Spec:** §8.1 Signal
 - **Files:** `App/Rooms/RoomSignal.cs`, `Infra/Queries/RoomSignalQuery.cs`
 - **Acceptance:** one query (or a small fixed number, no N+1) returns every field of the signal for a set of rooms, respecting ownership; actionable invoice priority and `currentPeriodInvoiceExists` match §8.1.
 - **Agent:** dotnet-implementer
 
-### P7-02 · Room action engine (pure)
+### P7-02 · Room action engine (pure) ✅
 - **Spec:** §8.1 table + paragraph below
 - **Files:** `Domain/Rules/RoomActionEngine.cs`, `Tests/RoomActionEngineTests.cs`
 - **Acceptance:** each of the 8 action rows, priorities, urgency, severity; CONFIRM_PAYMENT is the only action when there is no active contract; creation-day clamp to month length; `pendingTaskCount`, `hasOverdueAlert`, messages; payload ids.
 - **Agent:** dotnet-implementer
 
-### P7-03 · Wire actions into room list
+### P7-03 · Wire actions into room list ✅
 - **Spec:** §5.2 list
 - **Files:** `App/Rooms/RoomService.cs`
 - **Acceptance:** room list items carry real actions from P7-01 + P7-02.
 - **Agent:** dotnet-implementer
 
-### P7-04 · Homepage summary
+### P7-04 · Homepage summary ✅
 - **Spec:** §8.2 summary
 - **Files:** `App/Homepage/HomepageService.cs`, `App/Homepage/HomepageDtos.cs`, `Api/Controllers/HomepageController.cs`
 - **Acceptance:** every field of `/summary`; occupancy 1 decimal; collectionRate ≤ 100; revenue excludes DRAFT/CANCELLED; optional `propertyId` (403 if foreign).
 - **Agent:** dotnet-implementer
 
-### P7-05 · Homepage room feed
+### P7-05 · Homepage room feed ✅
 - **Spec:** §8.2 room-feed, §8.1
 - **Files:** `App/Homepage/HomepageService.cs`, `Api/Controllers/HomepageController.cs`
 - **Acceptance:** fields, `topAction` rule and sort order of §8.2; `limit` default 10.
 - **Agent:** dotnet-implementer
 
-### P7-06 · Homepage alerts
+### P7-06 · Homepage alerts ✅
 - **Spec:** §8.2 alerts, §3 constants
 - **Files:** `App/Homepage/HomepageService.cs`, `Api/Controllers/HomepageController.cs`
 - **Acceptance:** 4 alert types with exact titles/messages; id `"{type}:{entityId}"`; sort by severity then date; `total` = sum of group counts; `limit` default 8.
 - **Agent:** dotnet-implementer
 
-### P7-07 · Reports
+### P7-07 · Reports ✅
 - **Spec:** §8.3
 - **Files:** `App/Reports/*`, `Api/Controllers/ReportController.cs`
 - **Acceptance:** revenue last 12 months (expected/collected/outstanding, property filter, months with no data = 0); occupancy per property; debt list grouped by room/tenant with aging buckets 0–30 / 31–60 / >60.
 - **Agent:** dotnet-implementer
 
-### G7 · Phase gate
+### G7 · Phase gate ✅
 - **Agent:** test-runner
 
 ---

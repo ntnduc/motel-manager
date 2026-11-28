@@ -4,7 +4,9 @@ using HomeTour.Application.Common.Paging;
 using HomeTour.Application.Rooms;
 using HomeTour.Domain.Entities;
 using HomeTour.Domain.Enums;
+using HomeTour.Domain.Rules;
 using HomeTour.Infrastructure.Persistence;
+using HomeTour.Infrastructure.Queries;
 using HomeTour.Infrastructure.Security;
 using Microsoft.EntityFrameworkCore;
 
@@ -18,6 +20,12 @@ public class RoomAppServiceTests
         public bool IsAuthenticated => UserId.HasValue;
     }
 
+    private class FixedClock(DateOnly today) : IClock
+    {
+        public DateTime Now => today.ToDateTime(TimeOnly.MinValue);
+        public DateOnly Today => today;
+    }
+
     private readonly Guid _me = Guid.NewGuid();
     private readonly AppDbContext _db;
     private readonly RoomAppService _sut;
@@ -27,7 +35,8 @@ public class RoomAppServiceTests
         var user = new FakeUser(_me);
         _db = new AppDbContext(
             new DbContextOptionsBuilder<AppDbContext>().UseInMemoryDatabase(Guid.NewGuid().ToString()).Options, user);
-        _sut = new RoomAppService(_db, new PropertyAccessGuard(_db, user));
+        _sut = new RoomAppService(_db, new PropertyAccessGuard(_db, user), new RoomSignalQuery(_db),
+            new FixedClock(new DateOnly(2026, 2, 10)));
     }
 
     private async Task<Property> AddProperty(string name)
@@ -61,7 +70,7 @@ public class RoomAppServiceTests
     }
 
     [Fact]
-    public async Task List_sorts_by_property_name_then_room_name_and_has_empty_action_fields()
+    public async Task List_sorts_by_property_name_then_room_name_and_carries_actions()
     {
         var b = await AddProperty("Nhà B");
         var a = await AddProperty("Nhà A");
@@ -73,7 +82,9 @@ public class RoomAppServiceTests
 
         page.Items.Select(x => $"{x.PropertyName}/{x.Name}")
             .Should().Equal("Nhà A/Phòng 1", "Nhà A/Phòng 2", "Nhà B/Phòng 1");
-        page.Items.Should().OnlyContain(x => x.Actions.Count == 0 && x.PendingTaskCount == 0
+        // Empty rooms: only the non-urgent CREATE_CONTRACT action.
+        page.Items.Should().OnlyContain(x => x.Actions.Count == 1
+            && x.Actions[0].Type == RoomActionType.CREATE_CONTRACT && x.PendingTaskCount == 0
             && !x.HasOverdueAlert && x.OverdueAlertMessage == null);
     }
 

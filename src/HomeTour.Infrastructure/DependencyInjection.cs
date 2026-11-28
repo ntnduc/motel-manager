@@ -1,9 +1,11 @@
 using HomeTour.Application.Abstractions;
+using HomeTour.Application.Rooms;
 using HomeTour.Infrastructure.Codes;
 using HomeTour.Infrastructure.Jobs;
 using HomeTour.Infrastructure.Persistence;
 using HomeTour.Infrastructure.Persistence.Interceptors;
 using HomeTour.Infrastructure.Persistence.Seed;
+using HomeTour.Infrastructure.Queries;
 using HomeTour.Infrastructure.Security;
 using HomeTour.Infrastructure.Time;
 using Microsoft.EntityFrameworkCore;
@@ -24,6 +26,7 @@ public static class DependencyInjection
         services.AddScoped<IPropertyAccessGuard, PropertyAccessGuard>();
         services.AddScoped<ICodeGenerator, CodeGenerator>();
         services.AddScoped<DataSeeder>();
+        services.AddScoped<IRoomSignalQuery, RoomSignalQuery>();
         services.AddScoped<IAppDbContext>(sp => sp.GetRequiredService<AppDbContext>());
         services.AddDbContext<AppDbContext>((sp, options) => options
             .UseNpgsql(configuration.GetConnectionString("Default"))

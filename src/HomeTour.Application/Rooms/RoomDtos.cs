@@ -1,4 +1,5 @@
 using HomeTour.Domain.Enums;
+using HomeTour.Domain.Rules;
 
 namespace HomeTour.Application.Rooms;
 
@@ -23,7 +24,7 @@ public class RoomRequest
     public RoomStatus? Status { get; set; }
 }
 
-/// <summary>Room row. Action fields stay empty/false/null until the action engine (P7-03) fills them.</summary>
+/// <summary>Room row with the computed room actions (spec 8.1).</summary>
 public record RoomDto(
     Guid Id,
     Guid PropertyId,
@@ -39,7 +40,7 @@ public record RoomDto(
     string? Description,
     bool IsPrepaidRoom,
     Guid? ImageCollectionId,
-    IReadOnlyList<object> Actions,
+    IReadOnlyList<RoomAction> Actions,
     int PendingTaskCount,
     bool HasOverdueAlert,
     string? OverdueAlertMessage);
