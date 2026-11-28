@@ -1,6 +1,7 @@
 using HomeTour.Application.Abstractions;
 using HomeTour.Application.Common.Exceptions;
 using HomeTour.Application.Contracts;
+using HomeTour.Application.Jobs;
 using HomeTour.Domain.Common;
 using HomeTour.Domain.Constants;
 using HomeTour.Domain.Entities;
@@ -15,7 +16,8 @@ public class InvoicePaymentService(
     IPropertyAccessGuard guard,
     IClock clock,
     MeterReadingWriter meters,
-    PreInvoiceContractMover mover) : IInvoicePaymentService
+    PreInvoiceContractMover mover,
+    IStatusSyncService statusSync) : IInvoicePaymentService
 {
     public async Task<InvoiceCreatedDto> RecordPaymentAsync(RecordPaymentRequest request, CancellationToken ct = default)
     {
@@ -99,6 +101,11 @@ public class InvoicePaymentService(
             moved = await mover.MoveAsync(contract, ct);
 
         await db.SaveChangesAsync(ct);
+
+        // Rule 5 right after the payment (spec 8.4): an EXPIRED contract whose debt is now cleared ends immediately.
+        if (contract.Status == ContractStatus.EXPIRED)
+            await statusSync.SettleExpiredContractAsync(contract.Id, ct);
+
         return new InvoicePaymentOutcome(ToDto(invoice, items), invoice.Status == InvoiceStatus.PAID, moved);
     }
 

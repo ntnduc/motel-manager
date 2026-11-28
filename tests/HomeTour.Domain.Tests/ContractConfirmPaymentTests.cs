@@ -2,11 +2,13 @@ using HomeTour.Application.Abstractions;
 using HomeTour.Application.Common.Exceptions;
 using HomeTour.Application.Contracts;
 using HomeTour.Application.Invoices;
+using HomeTour.Application.Jobs;
 using HomeTour.Domain.Entities;
 using HomeTour.Domain.Enums;
 using HomeTour.Infrastructure.Persistence;
 using HomeTour.Infrastructure.Security;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging.Abstractions;
 
 namespace HomeTour.Domain.Tests;
 
@@ -37,7 +39,8 @@ public class ContractConfirmPaymentTests
         var guard = new PropertyAccessGuard(_db, user);
         var logs = new ContractChangeLogWriter(_db);
         var mover = new PreInvoiceContractMover(_db, clock, logs);
-        var payments = new InvoicePaymentService(_db, guard, clock, new MeterReadingWriter(_db), mover);
+        var payments = new InvoicePaymentService(_db, guard, clock, new MeterReadingWriter(_db), mover,
+            new StatusSyncService(_db, clock, logs, NullLogger<StatusSyncService>.Instance));
         _sut = new Application.Contracts.ContractService(_db, guard, user, clock, null!, logs, payments, mover,
             new InvoiceService(_db, guard, clock, null!, new MeterReadingWriter(_db)));
     }

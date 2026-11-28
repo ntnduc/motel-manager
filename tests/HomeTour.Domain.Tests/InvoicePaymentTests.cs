@@ -2,11 +2,13 @@ using HomeTour.Application.Abstractions;
 using HomeTour.Application.Common.Exceptions;
 using HomeTour.Application.Contracts;
 using HomeTour.Application.Invoices;
+using HomeTour.Application.Jobs;
 using HomeTour.Domain.Entities;
 using HomeTour.Domain.Enums;
 using HomeTour.Infrastructure.Persistence;
 using HomeTour.Infrastructure.Security;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging.Abstractions;
 using ContractService = HomeTour.Domain.Entities.ContractService;
 
 namespace HomeTour.Domain.Tests;
@@ -34,9 +36,11 @@ public class InvoicePaymentTests
         var user = new FakeUser(_me);
         _db = new AppDbContext(
             new DbContextOptionsBuilder<AppDbContext>().UseInMemoryDatabase(Guid.NewGuid().ToString()).Options, user);
-        _sut = new InvoicePaymentService(_db, new PropertyAccessGuard(_db, user),
-            new FixedClock(new DateOnly(2026, 3, 10)), new MeterReadingWriter(_db),
-            new PreInvoiceContractMover(_db, new FixedClock(new DateOnly(2026, 3, 10)), new ContractChangeLogWriter(_db)));
+        var clock = new FixedClock(new DateOnly(2026, 3, 10));
+        var logs = new ContractChangeLogWriter(_db);
+        _sut = new InvoicePaymentService(_db, new PropertyAccessGuard(_db, user), clock, new MeterReadingWriter(_db),
+            new PreInvoiceContractMover(_db, clock, logs),
+            new StatusSyncService(_db, clock, logs, NullLogger<StatusSyncService>.Instance));
     }
 
     private record Seeded(Invoice Invoice, Contract Contract, Room Room, ContractService Meter);
@@ -225,5 +229,54 @@ public class InvoicePaymentTests
         var a4 = () => _sut.RecordPaymentAsync(new RecordPaymentRequest(s.Invoice.Id, 1_000_001m));
         (await a4.Should().ThrowAsync<BusinessException>())
             .WithMessage("Số tiền thanh toán vượt quá số tiền cần thanh toán");
+    }
+
+    [Fact]
+    public async Task Paying_last_unpaid_invoice_of_expired_contract_ends_it_and_releases_room()
+    {
+        var s = await Seed(contractStatus: ContractStatus.EXPIRED);
+        s.Room.Status = RoomStatus.OCCUPIED;
+        await _db.SaveChangesAsync();
+
+        await _sut.RecordPaymentAsync(new RecordPaymentRequest(s.Invoice.Id, 1_000_000m));
+
+        var contract = await _db.Contracts.AsNoTracking().SingleAsync(c => c.Id == s.Contract.Id);
+        contract.Status.Should().Be(ContractStatus.ENDED);
+        (await _db.Rooms.AsNoTracking().SingleAsync(r => r.Id == s.Room.Id)).Status.Should().Be(RoomStatus.AVAILABLE);
+        (await _db.ContractChangeLogs.AsNoTracking().Where(l => l.ContractId == s.Contract.Id).ToListAsync())
+            .Should().ContainSingle(l => l.ChangeReason == "Đã tất toán công nợ sau khi hết hạn" && l.Actor == ChangeActor.SYSTEM);
+    }
+
+    [Fact]
+    public async Task Partial_payment_keeps_expired_contract_expired()
+    {
+        var s = await Seed(contractStatus: ContractStatus.EXPIRED);
+        s.Room.Status = RoomStatus.OCCUPIED;
+        await _db.SaveChangesAsync();
+
+        await _sut.RecordPaymentAsync(new RecordPaymentRequest(s.Invoice.Id, 400_000m));
+
+        (await _db.Contracts.AsNoTracking().SingleAsync(c => c.Id == s.Contract.Id)).Status
+            .Should().Be(ContractStatus.EXPIRED);
+        (await _db.Rooms.AsNoTracking().SingleAsync(r => r.Id == s.Room.Id)).Status.Should().Be(RoomStatus.OCCUPIED);
+    }
+
+    [Fact]
+    public async Task Expired_contract_with_another_unpaid_invoice_stays_expired()
+    {
+        var s = await Seed(contractStatus: ContractStatus.EXPIRED);
+        _db.Invoices.Add(new Invoice
+        {
+            ContractId = s.Contract.Id, RoomId = s.Room.Id, PropertyId = s.Room.PropertyId, Code = "INV-2",
+            Status = InvoiceStatus.OVERDUE, BillingPeriodStart = new DateOnly(2026, 2, 1),
+            BillingPeriodEnd = new DateOnly(2026, 2, 28), DueDate = new DateOnly(2026, 2, 28),
+            TotalAmount = 500_000m, RemainingAmount = 500_000m,
+        });
+        await _db.SaveChangesAsync();
+
+        await _sut.RecordPaymentAsync(new RecordPaymentRequest(s.Invoice.Id, 1_000_000m));
+
+        (await _db.Contracts.AsNoTracking().SingleAsync(c => c.Id == s.Contract.Id)).Status
+            .Should().Be(ContractStatus.EXPIRED);
     }
 }

@@ -225,12 +225,14 @@ public class StatusSyncService(
         return count;
     }
 
+    public Task<bool> SettleExpiredContractAsync(Guid contractId, CancellationToken ct = default) =>
+        SettleExpiredContractAsync(contractId, clock.Today, ct);
+
     /// <summary>
     /// Settles one EXPIRED contract whose debt is cleared: locks it, re-checks, then ENDED + room release + SYSTEM change log.
     /// Runs inside the caller's transaction and saves changes but never begins or commits one. Returns false when nothing changed.
-    /// Reusable for the post-payment settle (P6-04).
     /// </summary>
-    internal async Task<bool> SettleExpiredContractAsync(Guid contractId, DateOnly today, CancellationToken ct)
+    private async Task<bool> SettleExpiredContractAsync(Guid contractId, DateOnly today, CancellationToken ct)
     {
         var contract = await db.LockByIdAsync<Contract>(contractId, true, ct);
         if (contract is null || contract.Status != ContractStatus.EXPIRED) return false;
