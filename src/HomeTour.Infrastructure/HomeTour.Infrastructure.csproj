@@ -19,5 +19,6 @@
   </ItemGroup>
   <ItemGroup>
     <EmbeddedResource Include="Persistence\Seed\Data\*.json" />
+    <EmbeddedResource Include="Persistence\Migrations\Sql\*.sql" />
   </ItemGroup>
 </Project>
