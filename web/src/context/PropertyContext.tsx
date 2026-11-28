@@ -1,5 +1,5 @@
 /* eslint-disable react-refresh/only-export-components */
-import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
+import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { api } from '@/lib/api'
 import { useAuth } from '@/lib/auth'
@@ -46,13 +46,8 @@ export function PropertyProvider({ children }: { children: ReactNode }) {
   })
   const properties = useMemo(() => data ?? [], [data])
 
-  // Drop a stored selection that no longer exists (e.g. property deleted).
-  useEffect(() => {
-    if (data && propertyId && !data.some((p) => p.value === propertyId)) {
-      setPropertyIdState(undefined)
-      writeStored(key, undefined)
-    }
-  }, [data, propertyId, key])
+  // A stored selection that no longer exists (e.g. property deleted) falls back to "all".
+  const effectiveId = data && propertyId && !data.some((p) => p.value === propertyId) ? undefined : propertyId
 
   const setPropertyId = useCallback(
     (id: string | undefined) => {
@@ -63,8 +58,8 @@ export function PropertyProvider({ children }: { children: ReactNode }) {
   )
 
   const value = useMemo(
-    () => ({ propertyId, setPropertyId, properties, isLoading }),
-    [propertyId, setPropertyId, properties, isLoading],
+    () => ({ propertyId: effectiveId, setPropertyId, properties, isLoading }),
+    [effectiveId, setPropertyId, properties, isLoading],
   )
   return <PropertyContext.Provider value={value}>{children}</PropertyContext.Provider>
 }

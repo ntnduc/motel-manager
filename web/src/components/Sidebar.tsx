@@ -19,7 +19,7 @@ interface NavItem {
   end?: boolean
 }
 
-export const navItems: NavItem[] = [
+const navItems: NavItem[] = [
   { to: '/', label: 'Trang chủ', icon: Home, end: true },
   { to: '/properties', label: 'Tài sản', icon: Building2 },
   { to: '/rooms', label: 'Phòng', icon: DoorOpen },
